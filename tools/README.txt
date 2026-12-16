@@ -66,4 +66,4 @@ Mod Updater for PDML is released under the MIT License. Source: see the mod page
 It includes these open-source libraries, both under the MIT License:
   miniz           Copyright 2013-2014 RAD Game Tools and Valve Software,
                   Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
-  JSON for Modern C++ (nlohmann/json)   Copyright 2013-2022 Niels Lohmann
+  JSON for Modern C++ (nlohmann/json)   Copyright 2013-2023 Niels Lohmann
