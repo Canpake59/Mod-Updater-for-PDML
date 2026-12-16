@@ -59,3 +59,11 @@ TROUBLESHOOTING
 "The updater component is not installed": dsound.dll is missing from PAYDAY3\Binaries\Win64,
 or another tool replaced it. Logs: %LOCALAPPDATA%\PAYDAY3\Saved\ModUpdater\ModUpdater.log
 and ModUpdater.install.log (which also records each crash-dialog answer).
+
+LICENSE
+-------
+Mod Updater for PDML is released under the MIT License. Source: see the mod page.
+It includes these open-source libraries, both under the MIT License:
+  miniz           Copyright 2013-2014 RAD Game Tools and Valve Software,
+                  Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+  JSON for Modern C++ (nlohmann/json)   Copyright 2013-2022 Niels Lohmann
