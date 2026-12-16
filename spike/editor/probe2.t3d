@@ -1,0 +1,63 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_50"
+   FunctionReference=(MemberParent="/Script/Engine.BlueprintGeneratedClass'/PDML/Blueprints/Settings/BPFL_PDML_Settings.BPFL_PDML_Settings_C'",MemberName="GetCategoryNameFromModName")
+   NodePosX=0
+   NodePosY=1400
+   NodeGuid=46FED654497F40148F44829BEA7E526E
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_DynamicCast Name="K2Node_DynamicCast_0"
+   TargetType="/Script/Engine.BlueprintGeneratedClass'/ModUpdater/SaveGame_ModUpdater_State.SaveGame_ModUpdater_State_C'"
+   NodePosX=400
+   NodePosY=1400
+   NodeGuid=F38662ADAC65424C827CDF46D46755A6
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MacroInstance Name="K2Node_MacroInstance_0"
+   MacroGraphReference=(MacroGraph="/Script/Engine.EdGraph'/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForLoop'",GraphBlueprint="/Script/Engine.Blueprint'/Engine/EditorBlueprintResources/StandardMacros.StandardMacros'")
+   NodePosX=800
+   NodePosY=1400
+   NodeGuid=71FE398B52AE4F4EA1A00761DC42AA46
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetArrayItem Name="K2Node_GetArrayItem_0"
+   NodePosX=1200
+   NodePosY=1400
+   NodeGuid=BB018273797F4630BD10699745FE195D
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_BreakStruct Name="K2Node_BreakStruct_0"
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/Slate.InputChord'"
+   NodePosX=0
+   NodePosY=1700
+   NodeGuid=469CA47683E243B6910051017B646D17
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_51"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetInputLibrary'",MemberName="Key_GetDisplayName")
+   NodePosX=400
+   NodePosY=1700
+   NodeGuid=986FFA569708477B93D7260565740825
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallArrayFunction Name="K2Node_CallArrayFunction_0"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetArrayLibrary'",MemberName="Array_Length")
+   NodePosX=800
+   NodePosY=1700
+   NodeGuid=F674B37E82F54BE5A241238A06FC9B94
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MakeArray Name="K2Node_MakeArray_0"
+   NodePosX=1200
+   NodePosY=1700
+   NodeGuid=EC51FA0629F348B0A4D06CB36CF7711B
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0"
+   VariableReference=(MemberParent="/Script/Engine.BlueprintGeneratedClass'/ModUpdater/SaveGame_ModUpdater_State.SaveGame_ModUpdater_State_C'",MemberName="Summary")
+   NodePosX=0
+   NodePosY=2000
+   NodeGuid=216CD1A198884FCEADCCD42B282132A2
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableSet Name="K2Node_VariableSet_0"
+   VariableReference=(MemberName="Acked",bSelfContext=True)
+   NodePosX=400
+   NodePosY=2000
+   NodeGuid=522D9D90BE6B4BE583D58A9CDE890128
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_ExecutionSequence Name="K2Node_ExecutionSequence_0"
+   NodePosX=800
+   NodePosY=2000
+   NodeGuid=3F92B9238ABF4C27BFDBD569802EFBBD
+End Object

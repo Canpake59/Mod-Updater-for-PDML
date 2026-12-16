@@ -1,0 +1,28 @@
+﻿Begin Object Class=/Script/UMG.VerticalBox Name="VerticalBox_16" ExportPath="/Script/UMG.VerticalBox'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.VerticalBox_16'"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_0" ExportPath="/Script/UMG.VerticalBoxSlot'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.VerticalBox_16.VerticalBoxSlot_0'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_0" ExportPath="/Script/UMG.VerticalBoxSlot'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.VerticalBox_16.VerticalBoxSlot_0'"
+      Parent="/Script/UMG.VerticalBox'VerticalBox_16'"
+      Content="/Script/UMG.Button'Button_23'"
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_0'"
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0" ExportPath="/Script/UMGEditor.WidgetSlotPair'/Engine/Transient.WidgetSlotPair_0'"
+   WidgetName="VerticalBox_16"
+End Object
+Begin Object Class=/Script/UMG.Button Name="Button_23" ExportPath="/Script/UMG.Button'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.Button_23'"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.Button_23.ButtonSlot_0'"
+   End Object
+   Begin Object Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.Button_23.ButtonSlot_0'"
+      Parent="/Script/UMG.Button'Button_23'"
+      Content="/Script/UMG.TextBlock'TextBlock_26'"
+   End Object
+   Slots(0)="/Script/UMG.ButtonSlot'ButtonSlot_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_26" ExportPath="/Script/UMG.TextBlock'/ModUpdater/WBP_ModUpdateRow.WBP_ModUpdateRow:WidgetTree.TextBlock_26'"
+   Text=NSLOCTEXT("UMG", "TextBlockDefaultValue", "Text Block")
+End Object
+

@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.25)
+project(ModUpdater CXX C)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/W4>)
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+enable_testing()
+add_subdirectory(core)
+add_subdirectory(agent)
+add_subdirectory(stub)
+
+# Spike: dsound.dll proxy that only logs when it is loaded (Task 0).
+add_library(LoadProbe SHARED spike/LoadProbe/probe.cpp proxy/dsound_forward.cpp proxy/dsound.def)
+set_target_properties(LoadProbe PROPERTIES OUTPUT_NAME dsound)
+add_executable(gvas_probe spike/gvas_probe.cpp)
+target_link_libraries(gvas_probe PRIVATE mu_core)

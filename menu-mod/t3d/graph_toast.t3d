@@ -1,0 +1,42 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_101"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=0
+   NodeGuid=ABCF3DF813DB40D992FDBF5283ABB67C
+   CustomProperties Pin (PinId=CA3FAAB913A644E7860E536620457B77,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,)
+   CustomProperties Pin (PinId=7E69CF9C2B814EA8BC8324C8989AF92A,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_102 B5C7611ACBC74EA6B461BF904CBC1EC6,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_101"
+   VariableReference=(MemberName="MessageText",bSelfContext=True)
+   NodePosX=340
+   NodePosY=0
+   NodeGuid=1D3957FE90F1459E80846B8199BB7444
+   CustomProperties Pin (PinId=491A428E029442C8990A6622436EB363,PinName="MessageText",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",LinkedTo=(K2Node_CallFunction_102 BA4FE66CCCB642A19EAD7FCBB3010B5E,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_102"
+   VariableReference=(MemberName="Message",bSelfContext=True)
+   NodePosX=680
+   NodePosY=0
+   NodeGuid=1D0D18095078430A968A913975416CED
+   CustomProperties Pin (PinId=07920BCFA8F84942B963169DAAA4AAB8,PinName="Message",Direction="EGPD_Output",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_101 0F1197FC7AD148F4AFEB2980BFAB78C2,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_101"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetTextLibrary'",MemberName="Conv_StringToText")
+   NodePosX=1020
+   NodePosY=0
+   NodeGuid=8B49AEF0F40046D48180F103A5617CB0
+   CustomProperties Pin (PinId=40DB3FF0CFEC45939681C7DDE9C94F5F,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.KismetTextLibrary'",DefaultObject="/Script/Engine.Default__KismetTextLibrary",bHidden=True,)
+   CustomProperties Pin (PinId=0F1197FC7AD148F4AFEB2980BFAB78C2,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_VariableGet_102 07920BCFA8F84942B963169DAAA4AAB8,),)
+   CustomProperties Pin (PinId=2FE8AE666E104B33AF3B079D22E1C119,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="text",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_102 9AF0DD2110134DF58BBD6797957017BF,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_102"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",MemberName="SetText")
+   NodePosX=1360
+   NodePosY=0
+   NodeGuid=8909369F53954F4780888F13945A5086
+   CustomProperties Pin (PinId=B5C7611ACBC74EA6B461BF904CBC1EC6,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Event_101 7E69CF9C2B814EA8BC8324C8989AF92A,),)
+   CustomProperties Pin (PinId=50CDA86A39E34878A3E6F9B836D90B05,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,)
+   CustomProperties Pin (PinId=BA4FE66CCCB642A19EAD7FCBB3010B5E,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",LinkedTo=(K2Node_VariableGet_101 491A428E029442C8990A6622436EB363,),)
+   CustomProperties Pin (PinId=9AF0DD2110134DF58BBD6797957017BF,PinName="InText",PinType.PinCategory="text",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_101 2FE8AE666E104B33AF3B079D22E1C119,),)
+End Object

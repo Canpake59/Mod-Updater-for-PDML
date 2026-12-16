@@ -1,0 +1,61 @@
+Mod Updater for PDML (PAYDAY 3)
+================================
+
+Checks your PDML mods for updates on ModWorkshop once each time the game starts. A notice
+appears in the main menu when updates are available; press F7 to open the Mod Updates screen.
+Click Update (or Update all), then restart PAYDAY 3: downloaded updates are installed as the
+game starts.
+
+Requires PDML.
+
+INSTALL
+-------
+1. Find the game's install folder: in Steam, right-click PAYDAY 3 > Manage > Browse local files.
+   It contains a folder named PAYDAY3.
+2. Extract this zip into that folder, so the zip's PAYDAY3 folder merges with the game's.
+   This adds:
+     PAYDAY3\Binaries\Win64\dsound.dll        (small loader; also WinGDK for Xbox PC)
+     PAYDAY3\Mods\ModUpdater\                 (the updater itself)
+3. Start the game.
+
+Settings (PDML's mod settings, "Mod Updater"):
+  - turn the main-menu update notice on or off (on by default)
+  - the key that opens Mod Updates (F7 by default)
+
+WHICH MODS CAN BE UPDATED
+-------------------------
+A mod is updated automatically when its .uplugin has a ModPageURL pointing at its ModWorkshop
+page (https://modworkshop.net/mod/<id>) and the page's latest file is a zip of the mod folder.
+Other mods are listed as "Can't update automatically". Ignore hides an update until you
+Unignore it.
+
+IF A MOD CRASHES THE GAME
+-------------------------
+After a crash, the game's crash report usually names the mod that caused it (most often a mod
+made for an older game version, after a game update). At the next start, before any mod is
+loaded, a window names that mod and offers:
+  - Update to the newest version   when ModWorkshop has one (usually the fix)
+  - Roll back                      only when the updater just updated that mod and every start
+                                   since has crashed
+  - Turn the mod off               moves it to PAYDAY3\DisabledMods; turn it back on with
+                                   TURN ON in the Mod Updates screen (F7)
+  - Keep it and start              changes nothing
+Each crash is asked about once. Crashes that name no mod (graphics drivers, the game itself, PDML)
+are only logged. If nobody answers within 15 minutes, the game starts with nothing changed.
+
+LINUX / STEAM DECK (PROTON)
+---------------------------
+Add this to PAYDAY 3's launch options so the loader is used:
+  WINEDLLOVERRIDES="dsound=n,b" %command%
+
+UNINSTALL
+---------
+Delete PAYDAY3\Binaries\Win64\dsound.dll (and WinGDK\dsound.dll) and PAYDAY3\Mods\ModUpdater.
+Mods turned off after a crash are in PAYDAY3\DisabledMods (move them back into Mods to keep them).
+Logs and downloads live in %LOCALAPPDATA%\PAYDAY3\Saved\ModUpdater (safe to delete).
+
+TROUBLESHOOTING
+---------------
+"The updater component is not installed": dsound.dll is missing from PAYDAY3\Binaries\Win64,
+or another tool replaced it. Logs: %LOCALAPPDATA%\PAYDAY3\Saved\ModUpdater\ModUpdater.log
+and ModUpdater.install.log (which also records each crash-dialog answer).

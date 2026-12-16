@@ -1,0 +1,153 @@
+Begin Object Class=/Script/UMG.VerticalBox Name="Card"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Card_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Card_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Card_2"
+   End Object
+   Begin Object Name="VerticalBoxSlot_Card_0"
+      Parent="/Script/UMG.VerticalBox'Card'"
+      Content="/Script/UMG.Border'HeaderStrip'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_Card_1"
+      Parent="/Script/UMG.VerticalBox'Card'"
+      Content="/Script/UMG.Border'CardBody'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_Card_2"
+      Parent="/Script/UMG.VerticalBox'Card'"
+      Content="/Script/UMG.Spacer'CardGap'"
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Card_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Card_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Card_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="Card"
+End Object
+Begin Object Class=/Script/UMG.Border Name="HeaderStrip"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_HeaderStrip_0"
+   End Object
+   Begin Object Name="BorderSlot_HeaderStrip_0"
+      Parent="/Script/UMG.Border'HeaderStrip'"
+      Content="/Script/Starbreeze.SBZUITextBlock'NameText'"
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_HeaderStrip_0'"
+   BrushColor=(R=0.04,G=0.3,B=0.19,A=0.95)
+   Padding=(Left=16,Top=6,Right=16,Bottom=6)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="NameText"
+   Text=NSLOCTEXT("ModUpdater", "NameText", "://Mod name")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Header3.SBZS_Header3'"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Border Name="CardBody"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_CardBody_0"
+   End Object
+   Begin Object Name="BorderSlot_CardBody_0"
+      Parent="/Script/UMG.Border'CardBody'"
+      Content="/Script/UMG.HorizontalBox'RowBox'"
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_CardBody_0'"
+   BrushColor=(R=0.015,G=0.05,B=0.04,A=0.9)
+   Padding=(Left=16,Top=12,Right=16,Bottom=12)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="RowBox"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_RowBox_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_RowBox_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_RowBox_2"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_RowBox_3"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_RowBox_0"
+      Parent="/Script/UMG.HorizontalBox'RowBox'"
+      Content="/Script/UMG.VerticalBox'InfoBox'"
+      Size=(SizeRule=Fill)
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_RowBox_1"
+      Parent="/Script/UMG.HorizontalBox'RowBox'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'UpdateButton'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_RowBox_2"
+      Parent="/Script/UMG.HorizontalBox'RowBox'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'IgnoreButton'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_RowBox_3"
+      Parent="/Script/UMG.HorizontalBox'RowBox'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'PageButton'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_RowBox_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_RowBox_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_RowBox_2'"
+   Slots(3)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_RowBox_3'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="InfoBox"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_InfoBox_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_InfoBox_1"
+   End Object
+   Begin Object Name="VerticalBoxSlot_InfoBox_0"
+      Parent="/Script/UMG.VerticalBox'InfoBox'"
+      Content="/Script/Starbreeze.SBZUITextBlock'StatusLine'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_InfoBox_1"
+      Parent="/Script/UMG.VerticalBox'InfoBox'"
+      Content="/Script/Starbreeze.SBZUITextBlock'NoteText'"
+      Padding=(Left=0,Top=4,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_InfoBox_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_InfoBox_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="StatusLine"
+   Text=NSLOCTEXT("ModUpdater", "StatusLine", "1.0 -> 1.1 - Update available")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body.SBZS_Body'"
+   ColorAndOpacity=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=1.0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="NoteText"
+   Text=NSLOCTEXT("ModUpdater", "NoteText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="UpdateButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "UpdateButton", "UPDATE")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="IgnoreButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "IgnoreButton", "IGNORE")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="PageButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "PageButton", "MOD PAGE")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Spacer Name="CardGap"
+   Size=(X=1.0,Y=12.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object

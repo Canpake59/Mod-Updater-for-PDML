@@ -1,0 +1,14 @@
+{
+  "999999": {
+    "name": "Mod Updater Spike Test",
+    "version": "1.1.0",
+    "files": [
+      {
+        "name": "ModUpdaterSpike",
+        "version": "1.1.0",
+        "file": "ModUpdaterSpike_1.1.0.zip",
+        "desc": "Test update: version bump only. Ünïcødé note ✓"
+      }
+    ]
+  }
+}

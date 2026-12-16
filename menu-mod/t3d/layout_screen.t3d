@@ -1,0 +1,276 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="Root"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_0"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_1"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_2"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_3"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_4"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_5"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_6"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_7"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_8"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_9"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_10"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_11"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_12"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_Root_13"
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_0"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'Backdrop'"
+      LayoutData=(Offsets=(Left=0,Top=0,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)),Alignment=(X=0,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_1"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerTLH'"
+      LayoutData=(Offsets=(Left=40,Top=40,Right=44,Bottom=3),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=0,Y=0)),Alignment=(X=0,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_2"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerTLV'"
+      LayoutData=(Offsets=(Left=40,Top=40,Right=3,Bottom=44),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=0,Y=0)),Alignment=(X=0,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_3"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerTRH'"
+      LayoutData=(Offsets=(Left=-40,Top=40,Right=44,Bottom=3),Anchors=(Minimum=(X=1,Y=0),Maximum=(X=1,Y=0)),Alignment=(X=1,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_4"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerTRV'"
+      LayoutData=(Offsets=(Left=-40,Top=40,Right=3,Bottom=44),Anchors=(Minimum=(X=1,Y=0),Maximum=(X=1,Y=0)),Alignment=(X=1,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_5"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerBLH'"
+      LayoutData=(Offsets=(Left=40,Top=-40,Right=44,Bottom=3),Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Alignment=(X=0,Y=1))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_6"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerBLV'"
+      LayoutData=(Offsets=(Left=40,Top=-40,Right=3,Bottom=44),Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Alignment=(X=0,Y=1))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_7"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerBRH'"
+      LayoutData=(Offsets=(Left=-40,Top=-40,Right=44,Bottom=3),Anchors=(Minimum=(X=1,Y=1),Maximum=(X=1,Y=1)),Alignment=(X=1,Y=1))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_8"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.Image'CornerBRV'"
+      LayoutData=(Offsets=(Left=-40,Top=-40,Right=3,Bottom=44),Anchors=(Minimum=(X=1,Y=1),Maximum=(X=1,Y=1)),Alignment=(X=1,Y=1))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_9"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.VerticalBox'Header'"
+      LayoutData=(Offsets=(Left=120,Top=70,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=0,Y=0)),Alignment=(X=0,Y=0))
+      bAutoSize=True
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_10"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/UMG.ScrollBox'RowsScroll'"
+      LayoutData=(Offsets=(Left=120,Top=320,Right=120,Bottom=150),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)),Alignment=(X=0,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_11"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Game/UI/Widgets/Menus/Generic/WBP_UI_ActionButton.WBP_UI_ActionButton_C'BackButton'"
+      LayoutData=(Offsets=(Left=120,Top=-62,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Alignment=(X=0,Y=1))
+      bAutoSize=True
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_12"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'UpdateAllButton'"
+      LayoutData=(Offsets=(Left=-120,Top=222,Right=0,Bottom=0),Anchors=(Minimum=(X=1,Y=0),Maximum=(X=1,Y=0)),Alignment=(X=1,Y=0))
+      bAutoSize=True
+   End Object
+   Begin Object Name="CanvasPanelSlot_Root_13"
+      Parent="/Script/UMG.CanvasPanel'Root'"
+      Content="/Script/Starbreeze.SBZUITextBlock'HintText'"
+      LayoutData=(Offsets=(Left=-120,Top=-66,Right=0,Bottom=0),Anchors=(Minimum=(X=1,Y=1),Maximum=(X=1,Y=1)),Alignment=(X=1,Y=1))
+      bAutoSize=True
+   End Object
+   Slots(0)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_0'"
+   Slots(1)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_1'"
+   Slots(2)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_2'"
+   Slots(3)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_3'"
+   Slots(4)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_4'"
+   Slots(5)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_5'"
+   Slots(6)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_6'"
+   Slots(7)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_7'"
+   Slots(8)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_8'"
+   Slots(9)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_9'"
+   Slots(10)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_10'"
+   Slots(11)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_11'"
+   Slots(12)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_12'"
+   Slots(13)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_Root_13'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="Root"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Backdrop"
+   ColorAndOpacity=(R=0.0,G=0.015,B=0.012,A=0.86)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerTLH"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerTLV"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerTRH"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerTRV"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerBLH"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerBLV"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerBRH"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="CornerBRV"
+   ColorAndOpacity=(R=0.11,G=0.85,B=0.52,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="Header"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Header_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Header_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Header_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Header_3"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_Header_4"
+   End Object
+   Begin Object Name="VerticalBoxSlot_Header_0"
+      Parent="/Script/UMG.VerticalBox'Header'"
+      Content="/Script/Starbreeze.SBZUITextBlock'TerminalText'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_Header_1"
+      Parent="/Script/UMG.VerticalBox'Header'"
+      Content="/Game/DLCs/00080-DLC0004/UI/Core/Widgets/ScreenTitle/WBP_ScreenTitle.WBP_ScreenTitle_C'ScreenTitle'"
+      Padding=(Left=-96,Top=6,Right=0,Bottom=0)
+      HorizontalAlignment=HAlign_Left
+   End Object
+   Begin Object Name="VerticalBoxSlot_Header_2"
+      Parent="/Script/UMG.VerticalBox'Header'"
+      Content="/Script/Starbreeze.SBZUITextBlock'SummaryText'"
+      Padding=(Left=0,Top=10,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="VerticalBoxSlot_Header_3"
+      Parent="/Script/UMG.VerticalBox'Header'"
+      Content="/Script/Starbreeze.SBZUITextBlock'BannerText'"
+      Padding=(Left=0,Top=4,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="VerticalBoxSlot_Header_4"
+      Parent="/Script/UMG.VerticalBox'Header'"
+      Content="/Script/Starbreeze.SBZUITextBlock'TabText'"
+      Padding=(Left=0,Top=18,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Header_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Header_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Header_2'"
+   Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Header_3'"
+   Slots(4)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_Header_4'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="TerminalText"
+   Text=NSLOCTEXT("ModUpdater", "TerminalText", "<<CONNECT: MODUPDATER:://CHECK::USR$ROOT>>")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Small.SBZS_Small'"
+   ColorAndOpacity=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=1.0))
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/DLCs/00080-DLC0004/UI/Core/Widgets/ScreenTitle/WBP_ScreenTitle.WBP_ScreenTitle_C Name="ScreenTitle"
+   TitleText=NSLOCTEXT("ModUpdater", "ScreenTitle", "MOD UPDATES")
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="SummaryText"
+   Text=NSLOCTEXT("ModUpdater", "SummaryText", "Checking for updates...")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body.SBZS_Body'"
+   ColorAndOpacity=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=1.0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="BannerText"
+   Text=NSLOCTEXT("ModUpdater", "BannerText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body_Important.SBZS_Body_Important'"
+   ColorAndOpacity=(SpecifiedColor=(R=1.0,G=0.78,B=0.2,A=1.0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="TabText"
+   Text=NSLOCTEXT("ModUpdater", "TabText", "/    INSTALLED MODS    /")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Header3.SBZS_Header3'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.ScrollBox Name="RowsScroll"
+   Begin Object Class=/Script/UMG.ScrollBoxSlot Name="ScrollBoxSlot_RowsScroll_0"
+   End Object
+   Begin Object Name="ScrollBoxSlot_RowsScroll_0"
+      Parent="/Script/UMG.ScrollBox'RowsScroll'"
+      Content="/Script/UMG.VerticalBox'RowsBox'"
+   End Object
+   Slots(0)="/Script/UMG.ScrollBoxSlot'ScrollBoxSlot_RowsScroll_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="RowsBox"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Generic/WBP_UI_ActionButton.WBP_UI_ActionButton_C Name="BackButton"
+   ButtonText=NSLOCTEXT("ModUpdater", "Back", "BACK")
+   ActionInput="UI_Cancel"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="UpdateAllButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "UpdateAllButton", "UPDATE ALL")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="HintText"
+   Text=NSLOCTEXT("ModUpdater", "HintText", "Updates are installed the next time PAYDAY 3 starts.")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object

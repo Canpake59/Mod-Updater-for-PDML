@@ -1,0 +1,80 @@
+#include <doctest/doctest.h>
+#include <mu/mods.h>
+
+#include <fstream>
+
+namespace fs = std::filesystem;
+static fs::path Data(const char* f) { return fs::path(MU_TEST_DATA) / "uplugin" / f; }
+
+TEST_CASE("parse_id_variants") {
+    CHECK(mu::ParseModWorkshopId("https://modworkshop.net/mod/59255") == 59255);
+    CHECK(mu::ParseModWorkshopId("http://www.modworkshop.net/mod/59255/") == 59255);
+    CHECK(mu::ParseModWorkshopId("https://modworkshop.net/mod/59255?tab=description") == 59255);
+    CHECK_FALSE(mu::ParseModWorkshopId("https://nexusmods.com/x").has_value());
+    CHECK_FALSE(mu::ParseModWorkshopId("").has_value());
+    CHECK_FALSE(mu::ParseModWorkshopId("https://evil.com/modworkshop.net/mod/1").has_value());
+}
+
+TEST_CASE("reads_full_uplugin") {
+    // A made-up .uplugin laid out like a real PDML mod's.
+    const fs::path dir = fs::temp_directory_path() / "mu_full_uplugin" / "SampleMod";
+    fs::remove_all(dir.parent_path());
+    fs::create_directories(dir);
+    std::ofstream(dir / "SampleMod.uplugin") << R"({
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "EA_0.1.7",
+	"FriendlyName": "Sample Mod",
+	"Description": "A sample mod.",
+	"Category": "Other",
+	"CreatedBy": "Someone",
+	"CanContainContent": true,
+	"Plugins": [],
+	"ModPageURL": "https://modworkshop.net/mod/59255",
+	"SemVersion": "EA_0.1.7"
+})";
+    auto m = mu::ReadUplugin(dir / "SampleMod.uplugin");
+    REQUIRE(m);
+    CHECK(m->upluginName == "SampleMod");
+    CHECK(m->folder == "SampleMod");
+    CHECK(m->displayName == "Sample Mod");
+    CHECK(m->version == "EA_0.1.7");
+    CHECK(m->mwsId == 59255);
+    fs::remove_all(dir.parent_path());
+}
+
+TEST_CASE("no_mod_page_url") {
+    auto m = mu::ReadUplugin(Data("NoLink.uplugin"));
+    REQUIRE(m);
+    CHECK(m->displayName == "No Link Mod");
+    CHECK_FALSE(m->mwsId.has_value());
+}
+
+TEST_CASE("semversion_fallback_and_query_url") {
+    auto m = mu::ReadUplugin(Data("QueryUrl.uplugin"));
+    REQUIRE(m);
+    CHECK(m->version == "2.3.4");
+    CHECK(m->displayName == "QueryUrl");
+    CHECK(m->mwsId == 12345);
+}
+
+TEST_CASE("bom_tolerated") {
+    auto m = mu::ReadUplugin(Data("Bom.uplugin"));
+    REQUIRE(m);
+    CHECK(m->version == "v1.2");
+    CHECK(m->mwsId == 777);
+}
+
+TEST_CASE("scan_skips_pdml_and_non_mod_dirs") {
+    fs::path root = fs::temp_directory_path() / "mu_scan_test";
+    fs::remove_all(root);
+    fs::create_directories(root / "PDML");
+    fs::create_directories(root / "A");
+    fs::create_directories(root / "Empty");
+    std::ofstream(root / "PDML" / "PDML.uplugin") << "{}";
+    std::ofstream(root / "A" / "A.uplugin") << R"({"VersionName":"1.0"})";
+    auto mods = mu::ScanMods(root);
+    REQUIRE(mods.size() == 1);
+    CHECK(mods[0].folder == "A");
+    fs::remove_all(root);
+}
