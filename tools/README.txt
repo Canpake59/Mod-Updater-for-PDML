@@ -29,6 +29,14 @@ page (https://modworkshop.net/mod/<id>) and the page's latest file is a zip of t
 Other mods are listed as "Can't update automatically". Ignore hides an update until you
 Unignore it.
 
+If a mod has a ModWorkshop page but its .uplugin has no ModPageURL, add the link yourself in
+PAYDAY3\Mods\ModUpdater\ModLinks.txt (create it with Notepad if it isn't there), one line per mod:
+  Moolah = https://modworkshop.net/mod/47754
+The name on the left is the mod's folder name in PAYDAY3\Mods. Lines starting with # are ignored.
+The file is read when the game starts, and it isn't replaced when you install a new version of the
+updater or of the mod. When a mod page has several files, the updater installs the one named like
+the mod or labelled PDML, never one labelled PAK.
+
 IF A MOD CRASHES THE GAME
 -------------------------
 After a crash, the game's crash report usually names the mod that caused it (most often a mod

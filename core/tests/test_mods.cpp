@@ -78,3 +78,31 @@ TEST_CASE("scan_skips_pdml_and_non_mod_dirs") {
     CHECK(mods[0].folder == "A");
     fs::remove_all(root);
 }
+
+TEST_CASE("scan_applies_links_file") {
+    fs::path root = fs::temp_directory_path() / "mu_links_test";
+    fs::remove_all(root);
+    fs::create_directories(root / "ModUpdater");
+    fs::create_directories(root / "Moolah");
+    fs::create_directories(root / "Linked");
+    fs::create_directories(root / "Other");
+    std::ofstream(root / "Moolah" / "Moolah.uplugin") << R"({"VersionName":"1.0.0"})";
+    std::ofstream(root / "Linked" / "Linked.uplugin") << R"({"ModPageURL":"https://modworkshop.net/mod/1"})";
+    std::ofstream(root / "Other" / "Other.uplugin") << R"({})";
+    std::ofstream(root / "ModUpdater" / "ModLinks.txt") << "\xEF\xBB\xBF# my links\r\n"
+                                                           "  moolah =  https://modworkshop.net/mod/47754  \r\n"
+                                                           "Linked = https://modworkshop.net/mod/2\n"
+                                                           "Other = https://www.nexusmods.com/payday3/mods/52\n"
+                                                           "no equals sign here\n";
+    auto mods = mu::ScanMods(root);
+    auto find = [&](const char* f) {
+        for (auto& m : mods) if (m.folder == f) return m;
+        FAIL("missing " << f);
+        return mu::ModInfo{};
+    };
+    CHECK(find("Moolah").mwsId == 47754);
+    CHECK(find("Moolah").modPageUrl == "https://modworkshop.net/mod/47754");
+    CHECK(find("Linked").mwsId == 2);           // the links file wins over the mod's own link
+    CHECK_FALSE(find("Other").mwsId.has_value());  // not a ModWorkshop link: ignored
+    fs::remove_all(root);
+}

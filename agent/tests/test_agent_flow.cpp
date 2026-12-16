@@ -195,6 +195,29 @@ TEST_CASE("agent_lists_updates_first") {
     CHECK(std::get<std::vector<std::string>>(*e.State().Find("ModFolder")) == std::vector<std::string>{"A", "0First"});
 }
 
+TEST_CASE("agent_lists_cannot_update_last_and_sorts_by_name") {
+    Env e("mu_agent_sort");
+    // Up to date (page's newest = installed), named so folder order differs from name order.
+    for (auto [folder, name, id] : {std::tuple{"Zed", "alpha mod", 2}, std::tuple{"Bee", "Charlie Mod", 3}}) {
+        Write(e.paths.modsDir / folder / (std::string(folder) + ".uplugin"),
+              std::string(R"({"FriendlyName":")") + name + R"(","VersionName":"1.0","ModPageURL":"https://modworkshop.net/mod/)" +
+                  std::to_string(id) + "\"}");
+        e.http.responses["https://api.test/mods/" + std::to_string(id) + "/files"] = {
+            200, R"({"data":[{"id":9,"name":"x","version":"1.0","type":"zip","created_at":"x","download_url":"https://storage.modworkshop.net/x.zip","size":10}]})"};
+    }
+    // Linked, but the page has no files: can't update for another reason, so it stays with the problems.
+    Write(e.paths.modsDir / "Zzz/Zzz.uplugin",
+          R"({"FriendlyName":"Zulu","VersionName":"1.0","ModPageURL":"https://modworkshop.net/mod/4"})");
+    e.http.responses["https://api.test/mods/4/files"] = {200, R"({"data":[]})"};
+    // No ModWorkshop link: listed last.
+    Write(e.paths.modsDir / "Abc/Abc.uplugin", R"({"FriendlyName":"aardvark","VersionName":"1.0"})");
+    Write(e.paths.modsDir / "Mmm/Mmm.uplugin", R"({"FriendlyName":"Bravo","VersionName":"1.0"})");
+    auto agent = e.Make();
+    agent.RunCheck();
+    CHECK(std::get<std::vector<std::string>>(*e.State().Find("ModFolder")) ==
+          std::vector<std::string>{"A", "Zzz", "Zed", "Bee", "Abc", "Mmm"});
+}
+
 TEST_CASE("agent_stale_uplugin_version_not_offered_again_after_install") {
     // The mod page's file says 1.1, but the zip's .uplugin was never bumped (still 1.0).
     Env e("mu_agent9");

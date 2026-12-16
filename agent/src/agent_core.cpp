@@ -142,19 +142,27 @@ void Agent::RunCheckUnguarded() {
         state_.mods.push_back(std::move(e));
     }
     state_.checkComplete = true;
-    // Updates first, then problems, then everything that needs nothing.
-    auto rank = [](ModStatus s) {
-        switch (s) {
+    // Updates first, then problems, then everything that needs nothing, and last the mods with no ModWorkshop
+    // link (nothing the updater can ever do for them). Alphabetical by name within each group.
+    auto rank = [](const ModEntry& m) {
+        switch (m.status) {
             case ModStatus::UpdateAvailable: case ModStatus::Downloading: case ModStatus::Downloaded: return 0;
             case ModStatus::Error: return 1;
-            case ModStatus::CannotAutoUpdate: return 2;
+            case ModStatus::CannotAutoUpdate: return m.errorText == kNoModWorkshopLink ? 5 : 2;
             case ModStatus::TurnedOff: case ModStatus::TurnedOn: return 2;
             case ModStatus::Ignored: return 3;
             default: return 4;
         }
     };
-    std::stable_sort(state_.mods.begin(), state_.mods.end(),
-                     [&](const ModEntry& a, const ModEntry& b) { return rank(a.status) < rank(b.status); });
+    auto lower = [](const ModEntry& m) {
+        std::string s = m.displayName.empty() ? m.folder : m.displayName;
+        for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    std::stable_sort(state_.mods.begin(), state_.mods.end(), [&](const ModEntry& a, const ModEntry& b) {
+        const int ra = rank(a), rb = rank(b);
+        return ra != rb ? ra < rb : lower(a) < lower(b);
+    });
     for (const auto& m : state_.mods)
         log_(m.folder + ": installed '" + m.installedVersion + "', latest '" + m.latestVersion + "', status " +
              std::to_string(static_cast<int>(m.status)) + (m.errorText.empty() ? "" : " (" + m.errorText + ")"));

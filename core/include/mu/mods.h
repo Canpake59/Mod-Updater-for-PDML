@@ -19,6 +19,7 @@ struct ModInfo {
 
 std::optional<int> ParseModWorkshopId(std::string_view url);
 std::optional<ModInfo> ReadUplugin(const std::filesystem::path& upluginFile);
-// Returns every mod folder under modsDir that contains a .uplugin, except "PDML".
+// Returns every mod folder under modsDir that contains a .uplugin, except "PDML". Links in
+// modsDir/ModUpdater/ModLinks.txt ("Folder = https://modworkshop.net/mod/<id>" per line, # comments) are applied.
 std::vector<ModInfo> ScanMods(const std::filesystem::path& modsDir);
 }

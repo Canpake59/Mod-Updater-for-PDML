@@ -68,6 +68,27 @@ std::vector<ModInfo> ScanMods(const fs::path& modsDir) {
             }
         }
     }
+    // Links the player added for mods whose .uplugin has none (or the wrong one): "Folder = page URL" per line.
+    std::ifstream in(modsDir / "ModUpdater" / "ModLinks.txt", std::ios::binary);
+    std::string line;
+    auto trim = [](std::string s) {
+        const auto b = s.find_first_not_of(" \t\r\n");
+        if (b == std::string::npos) return std::string();
+        return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
+    };
+    for (bool first = true; std::getline(in, line); first = false) {
+        if (first && line.rfind("\xEF\xBB\xBF", 0) == 0) line.erase(0, 3);
+        const auto eq = line.find('=');
+        if (eq == std::string::npos || trim(line).rfind('#', 0) == 0) continue;
+        const auto folder = trim(line.substr(0, eq)), url = trim(line.substr(eq + 1));
+        const auto id = ParseModWorkshopId(url);
+        if (!id) continue;
+        for (auto& m : out)
+            if (_stricmp(m.folder.c_str(), folder.c_str()) == 0) {
+                m.modPageUrl = url;
+                m.mwsId = id;
+            }
+    }
     return out;
 }
 }  // namespace mu

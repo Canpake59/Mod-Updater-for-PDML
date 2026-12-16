@@ -17,7 +17,7 @@ ModEntry CheckOne(const ModInfo& mod, IHttp& http, std::string_view apiBase, con
     e.modPageUrl = mod.modPageUrl;
     if (!mod.mwsId) {
         e.status = ModStatus::CannotAutoUpdate;
-        e.errorText = "No ModWorkshop link";
+        e.errorText = kNoModWorkshopLink;
         return e;
     }
     const std::string modUrl = std::string(apiBase) + "/mods/" + std::to_string(*mod.mwsId);

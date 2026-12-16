@@ -61,6 +61,47 @@ TEST_CASE("non_zip_cannot_auto_update") {
     CHECK(s.reason.find("7z") != std::string::npos);
 }
 
+static mu::MwsFile Labelled(int64_t id, std::string name, std::string type, std::string created, std::string label) {
+    auto f = File(id, std::move(name), std::move(type), std::move(created));
+    f.label = std::move(label);
+    return f;
+}
+
+TEST_CASE("pak_labelled_file_is_never_chosen") {
+    // Same name as the mod, newer, but labelled PAK: the PDML file is the one to install.
+    auto s = mu::SelectFile({Labelled(1, "A", "zip", "2026-01-01", "PDML"), Labelled(2, "A", "zip", "2026-02-01", "PAK")},
+                            Mod("A"));
+    REQUIRE(s.outcome == mu::SelectOutcome::Selected);
+    CHECK(s.file->id == 1);
+}
+
+TEST_CASE("pdml_label_chosen_when_no_name_matches") {
+    auto s = mu::SelectFile(
+        {Labelled(1, "Something", "zip", "2026-01-01", "Uncooked files"), Labelled(2, "Other", "zip", "2026-01-01", "pdml")},
+        Mod("A"));
+    REQUIRE(s.outcome == mu::SelectOutcome::Selected);
+    CHECK(s.file->id == 2);
+}
+
+TEST_CASE("pak_type_file_is_left_out") {
+    // Moolah-style page: the mod zip under another name, plus a legacy .pak.
+    auto s = mu::SelectFile({File(1, "Mod v2", "zip", "2026-01-01"), File(2, "Mod.pak", "pak", "2026-02-01")}, Mod("A"));
+    REQUIRE(s.outcome == mu::SelectOutcome::Selected);
+    CHECK(s.file->id == 1);
+}
+
+TEST_CASE("only_pak_files_cannot_auto_update") {
+    auto s = mu::SelectFile({Labelled(1, "A", "zip", "2026-01-01", "PAK")}, Mod("A"));
+    CHECK(s.outcome == mu::SelectOutcome::CannotAutoUpdate);
+    CHECK(s.reason.find("PAK") != std::string::npos);
+}
+
+TEST_CASE("parses_file_label") {
+    auto files = mu::ParseFilesResponse(R"({"data":[{"id":1,"name":"A","label":"PDML","type":"zip"}]})");
+    REQUIRE(files);
+    CHECK((*files)[0].label == "PDML");
+}
+
 TEST_CASE("garbage_json_is_nullopt") {
     CHECK_FALSE(mu::ParseFilesResponse("<html>oops</html>").has_value());
     CHECK_FALSE(mu::ParseFilesResponse(R"({"nodata":1})").has_value());

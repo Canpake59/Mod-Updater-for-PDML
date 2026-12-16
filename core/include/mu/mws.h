@@ -11,6 +11,7 @@ namespace mu {
 struct MwsFile {
     int64_t id = 0;
     std::string name, version, desc, type, createdAt, updatedAt, downloadUrl;
+    std::string label;  // the uploader's label, e.g. "PDML", "PAK", "Uncooked files"
     int64_t size = 0;
 };
 

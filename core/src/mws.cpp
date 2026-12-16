@@ -57,6 +57,7 @@ std::optional<std::vector<MwsFile>> ParseFilesResponse(std::string_view text) {
         m.createdAt = Str(f, "created_at");
         m.updatedAt = Str(f, "updated_at");
         m.downloadUrl = Str(f, "download_url");
+        m.label = Str(f, "label");
         m.size = Int(f, "size");
         out.push_back(std::move(m));
     }
@@ -71,15 +72,28 @@ std::optional<std::string> ParseModVersion(std::string_view text) {
 
 Selection SelectFile(const std::vector<MwsFile>& files, const ModInfo& mod) {
     Selection s;
-    const MwsFile* best = nullptr;
-    for (const auto& f : files) {
-        if (!IEquals(f.name, mod.folder) && !IEquals(f.name, mod.upluginName)) continue;
-        if (!best || f.createdAt > best->createdAt) best = &f;
-    }
-    if (!best && files.size() == 1) best = &files[0];
-    if (!best) {
+    // Legacy PAK uploads (label "PAK" or a bare .pak) are for the old ~mods install, never a PDML mod folder.
+    std::vector<const MwsFile*> usable;
+    for (const auto& f : files)
+        if (!IEquals(f.label, "PAK") && !IEquals(f.type, "pak")) usable.push_back(&f);
+    if (usable.empty()) {
         s.reason = files.empty() ? "No downloadable files on the mod page"
-                                 : "Several files on the mod page and none matches this mod's name";
+                                 : "Only PAK files on the mod page; no PDML version to install";
+        return s;
+    }
+    auto newest = [&](auto&& keep) {
+        const MwsFile* best = nullptr;
+        for (const auto* f : usable)
+            if (keep(*f) && (!best || f->createdAt > best->createdAt)) best = f;
+        return best;
+    };
+    // The file named like the mod; else the only file left; else the file the author labelled PDML.
+    const MwsFile* best =
+        newest([&](const MwsFile& f) { return IEquals(f.name, mod.folder) || IEquals(f.name, mod.upluginName); });
+    if (!best && usable.size() == 1) best = usable[0];
+    if (!best) best = newest([](const MwsFile& f) { return IEquals(f.label, "PDML"); });
+    if (!best) {
+        s.reason = "Several files on the mod page and none matches this mod's name";
         return s;
     }
     if (Lower(best->type) != "zip") {
