@@ -27,6 +27,9 @@ REQUEST = bpc("/ModUpdater/SaveGame_ModUpdater_Request", "SaveGame_ModUpdater_Re
 SCREEN = wbpc("/ModUpdater/WBP_ModUpdates", "WBP_ModUpdates")
 ROW = wbpc("/ModUpdater/WBP_ModUpdateRow", "WBP_ModUpdateRow")
 TOAST = wbpc("/ModUpdater/WBP_UpdateToast", "WBP_UpdateToast")
+TILE = wbpc("/ModUpdater/WBP_ModTile", "WBP_ModTile")
+CATALOG = bpc("/ModUpdater/SaveGame_ModUpdater_Catalog", "SaveGame_ModUpdater_Catalog")
+DETAILS = bpc("/ModUpdater/SaveGame_ModUpdater_Details", "SaveGame_ModUpdater_Details")
 SETTINGS = bpc("/PDML/Blueprints/Settings/BPFL_PDML_Settings", "BPFL_PDML_Settings")
 LOADER = bpc("/PDML/Blueprints/Utilities/BPFL_ModLoader", "BPFL_ModLoader")
 MATH = ncls("/Script/Engine.KismetMathLibrary")
@@ -44,6 +47,7 @@ BUTTON = ncls("/Script/UMG.Button")
 PC = ncls("/Script/Engine.PlayerController")
 STACKWIDGET = ncls("/Script/Starbreeze.SBZMenuStackWidget")
 STACKSCREEN = ncls("/Script/Starbreeze.SBZMenuStackScreenWidget")
+STACKSCREEN = ncls("/Script/Starbreeze.SBZMenuStackScreenWidget")
 PUSHSCREEN = ncls("/Script/Starbreeze.SBZAsyncAction_PushDynamicScreen")
 UISTATICS = ncls("/Script/Starbreeze.SBZUIStatics")
 UIMANAGER = ncls("/Script/Starbreeze.SBZUIManager")
@@ -53,12 +57,19 @@ GAMEMODE = ncls("/Script/Engine.GameModeBase")
 TEXTBUTTON = wbpc("/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton", "WBP_UI_TextButton")
 ACTIONBUTTON = wbpc("/Game/UI/Widgets/Menus/Generic/WBP_UI_ActionButton", "WBP_UI_ActionButton")
 MENUBUTTON = ncls("/Script/Starbreeze.SBZMenuButton")
+RENDER = ncls("/Script/Engine.KismetRenderingLibrary")
+IMAGE = ncls("/Script/UMG.Image")
+EDITBOX = ncls("/Script/UMG.EditableTextBox")
+GRID = ncls("/Script/UMG.UniformGridPanel")
+GRIDSLOT = ncls("/Script/UMG.UniformGridSlot")
+TEX2D = ncls("/Script/Engine.Texture2D")
+SAVEGAME = ncls("/Script/Engine.SaveGame")
 
 DEFAULT_OBJ = {
     MATH: "/Script/Engine.Default__KismetMathLibrary", SYS: "/Script/Engine.Default__KismetSystemLibrary",
     STR: "/Script/Engine.Default__KismetStringLibrary", TEXTLIB: "/Script/Engine.Default__KismetTextLibrary",
     ARRAY: "/Script/Engine.Default__KismetArrayLibrary", GS: "/Script/Engine.Default__GameplayStatics",
-    INPUT: "/Script/Engine.Default__KismetInputLibrary",
+    INPUT: "/Script/Engine.Default__KismetInputLibrary", RENDER: "/Script/Engine.Default__KismetRenderingLibrary",
     UISTATICS: "/Script/Starbreeze.Default__SBZUIStatics",
     SETTINGS: "/PDML/Blueprints/Settings/BPFL_PDML_Settings.Default__BPFL_PDML_Settings_C",
     LOADER: "/PDML/Blueprints/Utilities/BPFL_ModLoader.Default__BPFL_ModLoader_C",
@@ -82,7 +93,7 @@ class T:
         return s
 
 
-EXEC, BOOL, INT, INT64 = T("exec"), T("bool"), T("int"), T("int64")
+EXEC, BOOL, INT, INT64, BYTE = T("exec"), T("bool"), T("int"), T("int64"), T("byte")
 REAL, STRING, NAME, TEXT = T("real", sub="double"), T("string"), T("name"), T("text")
 WILD = T("wildcard")
 STRUCT = lambda p: T("struct", f"/Script/CoreUObject.ScriptStruct'{p}'")
@@ -91,6 +102,8 @@ TIMER = STRUCT("/Script/Engine.TimerHandle")
 OBJ = lambda c: T("object", c)
 CLS = lambda c: T("class", c)
 VIS = T("byte", "/Script/CoreUObject.Enum'/Script/UMG.ESlateVisibility'")
+HALIGN = T("byte", "/Script/CoreUObject.Enum'/Script/SlateCore.EHorizontalAlignment'")
+VALIGN = T("byte", "/Script/CoreUObject.Enum'/Script/SlateCore.EVerticalAlignment'")
 
 
 def guid():
@@ -167,6 +180,7 @@ class Graph:
 
     def section(self):
         self.row, self.col, self.last = self.row + 1, 0, None
+        self.pending_join = None
 
     @staticmethod
     def link(a, b):
@@ -179,6 +193,10 @@ class Graph:
         src = from_pin or (self.last["then"] if self.last else None)
         if src is not None:
             self.link(src, node["execute"])
+        elif getattr(self, "pending_join", None):
+            for p in self.pending_join:
+                self.link(p, node["execute"])
+        self.pending_join = None
         self.last = node
         return node
 
@@ -216,6 +234,8 @@ class Graph:
         n = Node(self, "/Script/BlueprintGraph.K2Node_ComponentBoundEvent", "K2Node_ComponentBoundEvent", [])
         if kind == "menu":
             prop, owner_cls, sig_parent, sig = "OnButtonSelected", MENUBUTTON, "/Script/CoreUObject.Package'/Script/Starbreeze'", "OnMenuButtonSelected__DelegateSignature"
+        elif kind == "commit":
+            prop, owner_cls, sig_parent, sig = "OnTextCommitted", EDITBOX, "/Script/CoreUObject.Package'/Script/UMG'", "OnEditableTextBoxCommittedEvent__DelegateSignature"
         elif kind == "action":
             prop, owner_cls, sig_parent, sig = "ButtonSelected", ACTIONBUTTON, ACTIONBUTTON, "ButtonSelected__DelegateSignature"
         else:
@@ -230,6 +250,9 @@ class Graph:
         n.add("then", EXEC, out=True)
         if kind == "menu":
             n.add("Button", OBJ(MENUBUTTON), out=True)
+        if kind == "commit":
+            n.add("Text", TEXT, out=True)
+            n.add("CommitMethod", T("byte", "/Script/CoreUObject.Enum'/Script/SlateCore.ETextCommit'"), out=True)
         self.last = n
         return n
 
@@ -341,14 +364,18 @@ class Graph:
     def index(self, array_pin, elem, idx_pin):
         n = Node(self, "/Script/BlueprintGraph.K2Node_GetArrayItem", "K2Node_GetArrayItem", [])
         self.link(array_pin, n.add("Array", elem.arr()))
-        self.link(idx_pin, n.add("Dimension 1", INT))
+        d = n.add("Dimension 1", INT)
+        if isinstance(idx_pin, Pin):
+            self.link(idx_pin, d)
+        else:
+            d.default = str(idx_pin)
         n.add("Output", elem, out=True)
         return n["Output"]
 
     def make_array(self, elem, item_pins=(), item_defaults=()):
-        n = Node(self, "/Script/BlueprintGraph.K2Node_MakeArray", "K2Node_MakeArray", [])
-        n.add("Array", elem.arr(), out=True)
         items = list(item_pins) or [None] * len(item_defaults)
+        n = Node(self, "/Script/BlueprintGraph.K2Node_MakeArray", "K2Node_MakeArray", [f"NumInputs={len(items)}"])
+        n.add("Array", elem.arr(), out=True)
         for i, src in enumerate(items):
             p = n.add(f"[{i}]", elem, default=item_defaults[i] if item_defaults else None)
             if src is not None:
@@ -452,6 +479,42 @@ class Graph:
         self.link(text_pin, n["InText"])
         return n
 
+    def load_slot(self, slot, cls, short, var):
+        """If the slot's save exists: load it, cast to cls and store it in var. Returns (exists branch, cast node);
+        the cast's then is the success path."""
+        ex = self.call(GS, "DoesSaveGameExist", ins=[("SlotName", STRING), ("UserIndex", INT)], outs=[("ReturnValue", BOOL)],
+                       defaults={"SlotName": slot, "UserIndex": "0"})
+        b = self.branch(ex["ReturnValue"])
+        ld = self.call(GS, "LoadGameFromSlot", ins=[("SlotName", STRING), ("UserIndex", INT)],
+                       outs=[("ReturnValue", OBJ(SAVEGAME))], defaults={"SlotName": slot, "UserIndex": "0"})
+        c = self.cast(ld["ReturnValue"], cls, short)
+        self.set(var, OBJ(cls), c[f"As{short}"])
+        return b, c
+
+    def select_int(self, a, b, pick_a):
+        n = self.call(MATH, "SelectInt", ins=[("A", INT), ("B", INT), ("bPickA", BOOL)], outs=[("ReturnValue", INT)], pure=True)
+        for name, v in (("A", a), ("B", b), ("bPickA", pick_a)):
+            if isinstance(v, Pin):
+                self.link(v, n[name])
+            else:
+                n[name].default = str(v).lower() if isinstance(v, bool) else str(v)
+        return n["ReturnValue"]
+
+    def length(self, array_pin, elem):
+        n = self.array_fn("Array_Length", elem, outs=[("ReturnValue", INT)], pure=True)
+        self.link(array_pin, n["TargetArray"])
+        return n["ReturnValue"]
+
+    def int_str(self, i):
+        n = self.call(STR, "Conv_IntToString", ins=[("InInt", INT)], outs=[("ReturnValue", STRING)], pure=True)
+        self.link(i, n["InInt"])
+        return n["ReturnValue"]
+
+    def join(self, *nodes):
+        """Continue the exec chain after several branches: every given exec output links to the next node."""
+        self.pending_join = list(nodes)
+        self.last = None
+
     def set_vis(self, widget_pin, vis):
         n = self.call(WIDGET, "SetVisibility", ins=[("InVisibility", VIS)], target=WIDGET, defaults={"InVisibility": vis})
         self.link(widget_pin, n["self"])
@@ -470,6 +533,23 @@ def chord_key(g, chord_pin):
     v = g.call(INPUT, "Key_IsValid", ins=[("Key", KEY)], outs=[("ReturnValue", BOOL)], pure=True)
     g.link(brk["Key"], v["Key"])
     return brk["Key"], v["ReturnValue"]
+
+
+# The actor's outbox: one array per request field, index 0 is sent next.
+OUT_VARS = [("OutAction", INT), ("OutFolders", STRING), ("OutQuery", STRING), ("OutSort", INT), ("OutPage", INT),
+            ("OutModId", INT), ("OutModFolder", STRING), ("OutCategory", INT)]
+OUT_PARAMS = [("Action", INT), ("Folders", STRING), ("Query", STRING), ("Sort", INT), ("Page", INT), ("ModId", INT),
+              ("ModFolder", STRING), ("Category", INT)]
+
+
+def enqueue(g, action, folders="", query="", sort=0, page=1, mod_id=0, mod_folder="", category=0):
+    c = g.call(None, "Enqueue", ins=OUT_PARAMS)
+    for (pname, _), v in zip(OUT_PARAMS, (action, folders, query, sort, page, mod_id, mod_folder, category)):
+        if isinstance(v, Pin):
+            g.link(v, c[pname])
+        else:
+            c[pname].default = str(v)
+    return c
 
 
 def actor_graph():
@@ -492,6 +572,7 @@ def actor_graph():
     g.set("NextRequestId", INT, toint["ReturnValue"])
     g.set_timer("Poll", 1.0, True)
     g.set_timer("KeyCheck", 0.05, True)
+    g.set_timer("Flush", 0.25, True)
     g.call(None, "Ping")
 
     # Ping: ask the agent to confirm it runs (it echoes the id as LastRequestId).
@@ -500,22 +581,110 @@ def actor_graph():
     g.set("PingId", INT, g.get("NextRequestId", INT))
     sr = g.call(None, "SendRequest", ins=[("Action", INT), ("Folders", STRING.arr())], defaults={"Action": "4"})
 
-    # SendRequest(Action, Folders): write ModUpdater_Request.sav with a fresh RequestId.
+    # SendRequest(Action, Folders): the old entry point (rows, Update all, Ping); now queues in the outbox.
     g.section()
     ev = g.custom_event("SendRequest", [("Action", INT), ("Folders", STRING.arr())])
-    mk = g.call(GS, "CreateSaveGameObject", ins=[("SaveGameClass", CLS(ncls("/Script/Engine.SaveGame")))],
-                outs=[("ReturnValue", OBJ(ncls("/Script/Engine.SaveGame")))])
+    j = g.call(STR, "JoinStringArray", ins=[("SourceArray", STRING.arr()), ("Separator", STRING)],
+               outs=[("ReturnValue", STRING)], pure=True, defaults={"Separator": "|"})
+    g.link(ev["Folders"], j["SourceArray"])
+    enqueue(g, ev["Action"], j["ReturnValue"])
+
+    # The browser's requests.
+    g.section()
+    ev = g.custom_event("Browse", [("Query", STRING), ("Sort", INT), ("Page", INT), ("Category", INT)])
+    g.set("LastBrowseId", INT, default="-1")  # waiting: the real id is set when Flush writes it
+    enqueue(g, 10, query=ev["Query"], sort=ev["Sort"], page=ev["Page"], category=ev["Category"])
+    g.section()
+    ev = g.custom_event("ShowDetails", [("ModId", INT)])
+    g.set("LastDetailsId", INT, default="-1")
+    enqueue(g, 11, mod_id=ev["ModId"])
+    g.section()
+    ev = g.custom_event("DownloadMod", [("ModId", INT)])
+    enqueue(g, 12, mod_id=ev["ModId"])
+    g.section()
+    ev = g.custom_event("LinkMod", [("ModId", INT), ("Folder", STRING)])
+    enqueue(g, 13, mod_id=ev["ModId"], mod_folder=ev["Folder"])
+
+    # Enqueue: append to the outbox. A Browse replaces an unsent Browse, a Details an unsent Details, a Ping an
+    # unsent Ping (a tile click never drops a page request); Download, Link and the installed-mods actions are never
+    # replaced.
+    g.section()
+    ev = g.custom_event("Enqueue", OUT_PARAMS)
+    g.set("ReplaceIdx", INT, default="-1")
+    loop = g.for_loop(0, g.m("Subtract_IntInt", g.length(g.get("OutAction", INT.arr()), INT), 1, out=INT))
+    g.last = None
+    old = g.index(g.get("OutAction", INT.arr()), INT, loop["Index"])
+    is_bd = lambda x: g.m("BooleanOR", g.m("EqualEqual_IntInt", x, 10), g.m("EqualEqual_IntInt", x, 11), ty=BOOL)
+    replaceable = g.m("BooleanOR", is_bd(ev["Action"]), g.m("EqualEqual_IntInt", ev["Action"], 4), ty=BOOL)
+    br = g.branch(g.m("BooleanAND", g.m("EqualEqual_IntInt", old, ev["Action"]), replaceable, ty=BOOL))
+    g.link(loop["LoopBody"], br["execute"])
+    g.set("ReplaceIdx", INT, loop["Index"])
+    g.last = None
+    b = g.branch(g.m("GreaterEqual_IntInt", g.get("ReplaceIdx", INT), 0))
+    g.link(loop["Completed"], b["execute"])
+    rm = g.call(None, "RemoveOut", ins=[("Index", INT)])
+    g.link(g.get("ReplaceIdx", INT), rm["Index"])
+    g.join(rm["then"], b["else"])
+    for (name, ty), (pname, _) in zip(OUT_VARS, OUT_PARAMS):
+        add = g.array_fn("Array_Add", ty, ins=[("NewItem", ty)], outs=[("ReturnValue", INT)])
+        g.link(g.get(name, ty.arr()), add["TargetArray"])
+        g.link(ev[pname], add["NewItem"])
+
+    g.section()
+    ev = g.custom_event("RemoveOut", [("Index", INT)])
+    for name, ty in OUT_VARS:
+        r = g.array_fn("Array_Remove", ty, ins=[("IndexToRemove", INT)])
+        g.link(g.get(name, ty.arr()), r["TargetArray"])
+        g.link(ev["Index"], r["IndexToRemove"])
+
+    # Flush (every 0.25 s): write the first queued request once the agent has acknowledged the last one (one
+    # request file, so a second write before the agent reads it would replace the first). Sends anyway after 20 s
+    # without an answer, so a lost acknowledgement cannot block the menu for good.
+    g.section()
+    g.custom_event("Flush")
+    g.branch(g.m("Greater_IntInt", g.length(g.get("OutAction", INT.arr()), INT), 0))
+    first = g.last
+    g.set("FlushWait", INT, g.m("Add_IntInt", g.get("FlushWait", INT), 1, out=INT))
+    b_sent = g.branch(g.m("NotEqual_IntInt", g.get("SentId", INT), 0))
+    exists_b, cast = g.load_slot("ModUpdater_State", STATE, "Save Game Mod Updater State", "State")
+    after_load = g.last
+    g.last = None
+    acked = g.m("GreaterEqual_IntInt", sm("LastRequestId", INT), g.get("SentId", INT))
+    ok = g.m("BooleanOR", g.m("BooleanOR", g.m("EqualEqual_IntInt", g.get("SentId", INT), 0), acked, ty=BOOL),
+             g.m("GreaterEqual_IntInt", g.get("FlushWait", INT), 80), ty=BOOL)
+    b_ok = g.branch(ok)
+    for src in (after_load["then"], exists_b["else"], cast["CastFailed"], b_sent["else"]):
+        g.link(src, b_ok["execute"])
+    mk = g.call(GS, "CreateSaveGameObject", ins=[("SaveGameClass", CLS(SAVEGAME))], outs=[("ReturnValue", OBJ(SAVEGAME))])
     mk["SaveGameClass"].default_obj = "/ModUpdater/SaveGame_ModUpdater_Request.SaveGame_ModUpdater_Request_C"
     c = g.cast(mk["ReturnValue"], REQUEST, "Save Game Mod Updater Request")
     req = c["AsSave Game Mod Updater Request"]
+    out = lambda name, ty: g.index(g.get(name, ty.arr()), ty, 0)
     g.set_member(REQUEST, req, "RequestId", INT, g.get("NextRequestId", INT))
-    g.set_member(REQUEST, req, "Action", INT, ev["Action"])
-    g.set_member(REQUEST, req, "ModFolders", STRING.arr(), ev["Folders"])
-    save = g.call(GS, "SaveGameToSlot", ins=[("SaveGameObject", OBJ(ncls("/Script/Engine.SaveGame"))), ("SlotName", STRING),
-                                             ("UserIndex", INT)], outs=[("ReturnValue", BOOL)],
-                  defaults={"SlotName": "ModUpdater_Request", "UserIndex": "0"})
+    g.set_member(REQUEST, req, "Action", INT, out("OutAction", INT))
+    split = g.call(STR, "ParseIntoArray", ins=[("SourceString", STRING), ("Delimiter", STRING), ("CullEmptyStrings", BOOL)],
+                   outs=[("ReturnValue", STRING.arr())], pure=True, defaults={"Delimiter": "|", "CullEmptyStrings": "true"})
+    g.link(out("OutFolders", STRING), split["SourceString"])
+    g.set_member(REQUEST, req, "ModFolders", STRING.arr(), split["ReturnValue"])
+    g.set_member(REQUEST, req, "Query", STRING, out("OutQuery", STRING))
+    g.set_member(REQUEST, req, "Sort", INT, out("OutSort", INT))
+    g.set_member(REQUEST, req, "Page", INT, out("OutPage", INT))
+    g.set_member(REQUEST, req, "ModId", INT, out("OutModId", INT))
+    g.set_member(REQUEST, req, "ModFolder", STRING, out("OutModFolder", STRING))
+    g.set_member(REQUEST, req, "Category", INT, out("OutCategory", INT))
+    save = g.call(GS, "SaveGameToSlot", ins=[("SaveGameObject", OBJ(SAVEGAME)), ("SlotName", STRING), ("UserIndex", INT)],
+                  outs=[("ReturnValue", BOOL)], defaults={"SlotName": "ModUpdater_Request", "UserIndex": "0"})
     g.link(req, save["SaveGameObject"])
+    g.set("SentId", INT, g.get("NextRequestId", INT))
+    g.set("FlushWait", INT, default="0")
+    b10 = g.branch(g.m("EqualEqual_IntInt", out("OutAction", INT), 10))
+    g.set("LastBrowseId", INT, g.get("NextRequestId", INT))
+    g.join(g.last["then"], b10["else"])
+    b11 = g.branch(g.m("EqualEqual_IntInt", out("OutAction", INT), 11))
+    g.set("LastDetailsId", INT, g.get("NextRequestId", INT))
+    g.join(g.last["then"], b11["else"])
     g.set("NextRequestId", INT, g.m("Add_IntInt", g.get("NextRequestId", INT), 1, out=INT))
+    rm = g.call(None, "RemoveOut", ins=[("Index", INT)], defaults={"Index": "0"})
 
     # Poll (every 1 s): reload state; toast once when updates exist; detect a missing agent.
     g.section()
@@ -678,6 +847,8 @@ def screen_graph():
     owner = lambda: g.get("Owner", OBJ(ACTOR))
     g.event(USERWIDGET, "Construct")
     g.set_timer("Refresh", 0.5, True)
+    g.set_timer("BrowseTick", 0.25, True)
+    g.set_timer("DetailsTick", 0.25, True)
     g.call(None, "Refresh")
 
     g.section()
@@ -720,7 +891,36 @@ def screen_graph():
     g.link(row, rr["self"])
     g.section()
     g.bound_event("BackButton", "WBP_ModUpdates", "action")
-    g.call(None, "RequestClose")
+    g.call(None, "HandleBack")
+    g.section()
+    g.bound_event("BackHit", "WBP_ModUpdates", "button")
+    g.call(None, "HandleBack")
+    # Esc (the screen no longer pops itself: bPopStackOnBackPressed is off, see make_assets.py).
+    g.section()
+    g.event(STACKSCREEN, "OnBackPressed")
+    g.call(None, "HandleBack")
+    # Back: an open sort/category box closes; the details view goes back to the list; otherwise leave the screen. Esc may also press BACK, so a
+    # second back within 0.2 s is ignored.
+    g.section()
+    g.custom_event("HandleBack")
+    def now():
+        n = g.call(GS, "GetTimeSeconds", outs=[("ReturnValue", REAL)], pure=True)
+        n.add("WorldContextObject", OBJ(ncls("/Script/CoreUObject.Object")), hidden=True)
+        return n["ReturnValue"]
+    g.branch(g.m("Greater_DoubleDouble", g.m("Subtract_DoubleDouble", now(), g.get("LastBackTime", REAL), out=REAL, ty=REAL),
+                 0.2, ty=REAL))
+    g.set("LastBackTime", REAL, now())
+    pk = g.branch(g.m("BooleanOR", g.get("SortOpen", BOOL), g.get("CatOpen", BOOL), ty=BOOL))
+    g.set("SortOpen", BOOL, default="false")
+    g.set("CatOpen", BOOL, default="false")
+    g.call(None, "ApplyPicks")
+    g.last = None
+    bk = g.branch(g.get("DetailsOpen", BOOL))  # no box open: details back to the list, else leave
+    g.link(pk["else"], bk["execute"])
+    g.call(None, "CloseDetails")
+    g.last = None
+    rq = g.call(None, "RequestClose", chain=False)
+    g.link(bk["else"], rq["execute"])
 
     # RequestClose: leave the screen the game's way (pops our screen off the menu stack) if it is the top screen.
     g.section()
@@ -740,10 +940,393 @@ def screen_graph():
     b = g.branch(g.is_valid(owner()))
     g.set_member(ACTOR, owner(), "Screen", OBJ(SCREEN), None)
 
+    browse_graph(g)
+    details_graph(g)
+
     g.section()
     g.event(STACKWIDGET, "OnAddedToStack")
     g.call(WIDGET, "SetVisibility", ins=[("InVisibility", VIS)], defaults={"InVisibility": "SelfHitTestInvisible"})
     return g
+
+
+def browse_graph(g):
+    """The Browse tab: tabs, search, sort, paging and the 4x3 tile grid, refreshed from the catalog every 0.25 s."""
+    owner = lambda: g.get("Owner", OBJ(ACTOR))
+    cat = lambda var, ty: g.member(CATALOG, g.get("Catalog", OBJ(CATALOG)), var, ty)
+    msg = lambda text: g.set_text(g.get("BrowseMessage", OBJ(TEXTBLOCK)), g.to_text(text))
+    tiles = lambda: g.get("Tiles", OBJ(TILE).arr())
+
+    g.section()
+    g.bound_event("InstalledTab", "WBP_ModUpdates", "menu")
+    g.set("BrowseOpen", BOOL, default="false")
+    g.call(None, "CloseDetails")
+    g.set_vis(g.get("BrowsePanel", OBJ(WIDGET)), "Collapsed")
+    g.set_vis(g.get("RowsBox", OBJ(WIDGET)), "Visible")
+    g.set_vis(g.get("UpdateAllButton", OBJ(WIDGET)), "Visible")
+
+    g.section()
+    g.bound_event("BrowseTab", "WBP_ModUpdates", "menu")
+    g.branch(g.is_valid(owner()))
+    g.call(None, "CloseDetails")
+    # Only a details request made from now on opens the details view (not one left from an earlier visit).
+    g.set("DetailsSeen", INT, g.member(ACTOR, owner(), "LastDetailsId", INT))
+    g.set("BrowseOpen", BOOL, default="true")
+    g.set_vis(g.get("BrowsePanel", OBJ(WIDGET)), "SelfHitTestInvisible")
+    g.set_vis(g.get("RowsBox", OBJ(WIDGET)), "Collapsed")
+    g.set_vis(g.get("UpdateAllButton", OBJ(WIDGET)), "Collapsed")
+    # The 12 tiles, made once (the screen instance is reused when it is opened again).
+    b = g.branch(g.m("EqualEqual_IntInt", g.length(tiles(), OBJ(TILE)), 0))
+    loop = g.for_loop(0, 11)
+    g.last = None
+    cw = g.create_widget(TILE, "/ModUpdater/WBP_ModTile.WBP_ModTile_C", [("Index", INT, loop["Index"]), ("Owner", OBJ(ACTOR), owner())])
+    g.link(loop["LoopBody"], cw["execute"])
+    add = g.array_fn("Array_Add", OBJ(TILE), ins=[("NewItem", OBJ(TILE))], outs=[("ReturnValue", INT)])
+    g.link(tiles(), add["TargetArray"])
+    g.link(cw["ReturnValue"], add["NewItem"])
+    ac = g.call(GRID, "AddChildToUniformGrid", ins=[("Content", OBJ(WIDGET)), ("InRow", INT), ("InColumn", INT)],
+                outs=[("ReturnValue", OBJ(GRIDSLOT))], target=GRID)
+    g.link(g.get("TileGrid", OBJ(GRID)), ac["self"])
+    g.link(cw["ReturnValue"], ac["Content"])
+    g.link(g.m("Divide_IntInt", loop["Index"], 4, out=INT), ac["InRow"])
+    g.link(g.m("Percent_IntInt", loop["Index"], 4, out=INT), ac["InColumn"])
+    # Every tile fills its cell, so all twelve boxes are the same size whatever their text.
+    ha = g.call(GRIDSLOT, "SetHorizontalAlignment", ins=[("InHorizontalAlignment", HALIGN)], target=GRIDSLOT,
+                defaults={"InHorizontalAlignment": "HAlign_Fill"})
+    g.link(ac["ReturnValue"], ha["self"])
+    va = g.call(GRIDSLOT, "SetVerticalAlignment", ins=[("InVerticalAlignment", VALIGN)], target=GRIDSLOT,
+                defaults={"InVerticalAlignment": "VAlign_Fill"})
+    g.link(ac["ReturnValue"], va["self"])
+    cl = g.call(TILE, "Clear", target=TILE)
+    g.link(cw["ReturnValue"], cl["self"])
+    # The first time this launch: page 1, most downloaded.
+    g.last = None
+    first = g.branch(g.m("EqualEqual_IntInt", g.member(ACTOR, owner(), "LastBrowseId", INT), 0))
+    g.link(loop["Completed"], first["execute"])
+    g.link(b["else"], first["execute"])
+    rb = g.call(None, "RequestBrowse", ins=[("Page", INT)], defaults={"Page": "1"})
+
+    # RequestBrowse(Page): ask the agent for a page of the current search and sort.
+    g.section()
+    ev = g.custom_event("RequestBrowse", [("Page", INT)])
+    g.set("PageIndex", INT, ev["Page"])
+    g.set("BrowseWait", INT, default="0")
+    msg("Loading ModWorkshop\u2026")
+    g.set_vis(g.get("RetryButton", OBJ(WIDGET)), "Collapsed")
+    gt = g.call(EDITBOX, "GetText", outs=[("ReturnValue", TEXT)], pure=True, target=EDITBOX)
+    g.link(g.get("SearchBox", OBJ(EDITBOX)), gt["self"])
+    ts = g.call(TEXTLIB, "Conv_TextToString", ins=[("InText", TEXT)], outs=[("ReturnValue", STRING)], pure=True)
+    g.link(gt["ReturnValue"], ts["InText"])
+    c = g.call(ACTOR, "Browse", ins=[("Query", STRING), ("Sort", INT), ("Page", INT), ("Category", INT)], target=ACTOR)
+    g.link(owner(), c["self"])
+    g.link(ts["ReturnValue"], c["Query"])
+    g.link(g.get("SortIndex", INT), c["Sort"])
+    g.link(ev["Page"], c["Page"])
+    g.link(g.index(g.make_array(INT, item_defaults=[str(cid) for _, cid in CATEGORIES]), INT,
+                   g.get("CategoryIndex", INT)), c["Category"])
+
+    # Search: Enter only (losing focus also commits, and should not start a search).
+    g.section()
+    ev = g.bound_event("SearchBox", "WBP_ModUpdates", "commit")
+    g.branch(g.m("EqualEqual_ByteByte", ev["CommitMethod"], 1, ty=BYTE))
+    g.call(None, "RequestBrowse", ins=[("Page", INT)], defaults={"Page": "1"})
+
+    # Sort and category: each button opens a box of choices under it (one box at a time); a choice closes the box,
+    # shows on the button and loads page 1.
+    for button, mine, other in (("SortButton", "SortOpen", "CatOpen"), ("CategoryButton", "CatOpen", "SortOpen")):
+        g.section()
+        g.bound_event(button, "WBP_ModUpdates", "menu")
+        g.set(other, BOOL, default="false")
+        g.set(mine, BOOL, g.not_(g.get(mine, BOOL)))
+        g.call(None, "ApplyPicks")
+    for i in range(len(SORTS)):
+        g.section()
+        g.bound_event(f"SortOpt{i}", "WBP_ModUpdates", "menu")
+        g.call(None, "ChooseSort", ins=[("Index", INT)], defaults={"Index": str(i)})
+    for i in range(len(CATEGORIES)):
+        g.section()
+        g.bound_event(f"CatOpt{i}", "WBP_ModUpdates", "menu")
+        g.call(None, "ChooseCategory", ins=[("Index", INT)], defaults={"Index": str(i)})
+    for event, var, names, button in (("ChooseSort", "SortIndex", [x.upper() for x in SORTS], "SortButton"),
+                                      ("ChooseCategory", "CategoryIndex", [n.upper() for n, _ in CATEGORIES],
+                                       "CategoryButton")):
+        g.section()
+        ev = g.custom_event(event, [("Index", INT)])
+        g.set(var, INT, ev["Index"])
+        label = g.index(g.make_array(STRING, item_defaults=names), STRING, ev["Index"])
+        sbt = g.call(TEXTBUTTON, "SetButtonText", ins=[("InButtonText", TEXT)], target=TEXTBUTTON)
+        g.link(g.get(button, OBJ(TEXTBUTTON)), sbt["self"])
+        g.link(g.to_text(label), sbt["InButtonText"])
+        g.set("SortOpen", BOOL, default="false")
+        g.set("CatOpen", BOOL, default="false")
+        g.call(None, "ApplyPicks")
+        g.call(None, "RequestBrowse", ins=[("Page", INT)], defaults={"Page": "1"})
+    # ApplyPicks: show the open box, hide the other.
+    g.section()
+    g.custom_event("ApplyPicks")
+    for var, box in (("SortOpen", "SortPick"), ("CatOpen", "CatPick")):
+        b = g.branch(g.get(var, BOOL))
+        shown = g.set_vis(g.get(box, OBJ(WIDGET)), "Visible")
+        g.last = None
+        hidden = g.set_vis(g.get(box, OBJ(WIDGET)), "Collapsed")
+        g.link(b["else"], hidden["execute"])
+        g.join(shown["then"], hidden["then"])
+
+    g.section()
+    g.bound_event("PrevButton", "WBP_ModUpdates", "menu")
+    g.branch(g.m("Greater_IntInt", g.get("PageIndex", INT), 1))
+    c = g.call(None, "RequestBrowse", ins=[("Page", INT)])
+    g.link(g.m("Subtract_IntInt", g.get("PageIndex", INT), 1, out=INT), c["Page"])
+    g.section()
+    g.bound_event("NextButton", "WBP_ModUpdates", "menu")
+    g.branch(g.m("Less_IntInt", g.get("PageIndex", INT), g.get("PageCount", INT)))
+    c = g.call(None, "RequestBrowse", ins=[("Page", INT)])
+    g.link(g.m("Add_IntInt", g.get("PageIndex", INT), 1, out=INT), c["Page"])
+    g.section()
+    g.bound_event("RetryButton", "WBP_ModUpdates", "menu")
+    c = g.call(None, "RequestBrowse", ins=[("Page", INT)])
+    g.link(g.get("PageIndex", INT), c["Page"])
+
+    # BrowseTick (every 0.25 s while the tab is open): show the agent's answer to the latest Browse.
+    g.section()
+    g.custom_event("BrowseTick")
+    g.branch(g.m("BooleanAND", g.get("BrowseOpen", BOOL), g.is_valid(owner()), ty=BOOL))
+    seq = g.sequence(2)
+    g.last = None
+    ex, cast = g.load_slot("ModUpdater_Catalog", CATALOG, "Save Game Mod Updater Catalog", "Catalog")
+    first_node = ex["Condition"].links[0].node  # DoesSaveGameExist
+    g.link(seq["then_0"], first_node["execute"])
+    g.last = None
+    mine = g.m("BooleanAND", g.is_valid(g.get("Catalog", OBJ(CATALOG))),
+               g.m("EqualEqual_IntInt", cat("ForRequestId", INT), g.member(ACTOR, owner(), "LastBrowseId", INT)), ty=BOOL)
+    b_mine = g.branch(mine)
+    g.link(seq["then_1"], b_mine["execute"])
+    # No answer yet: after 15 s, say the agent is not answering.
+    g.last = None
+    w = g.set("BrowseWait", INT, g.m("Add_IntInt", g.get("BrowseWait", INT), 1, out=INT))
+    g.link(b_mine["else"], w["execute"])
+    g.branch(g.m("GreaterEqual_IntInt", g.get("BrowseWait", INT), 60))
+    msg("Updater component not responding")
+    # An answer: loading, error or a page of mods.
+    g.last = None
+    s0 = g.branch(g.m("EqualEqual_IntInt", cat("Status", INT), 0))
+    g.link(b_mine["then"], s0["execute"])
+    msg("Loading ModWorkshop\u2026")
+    hide_tiles(g, tiles)
+    g.last = None
+    s2 = g.branch(g.m("EqualEqual_IntInt", cat("Status", INT), 2))
+    g.link(s0["else"], s2["execute"])
+    msg(cat("ErrorText", STRING))
+    g.set_vis(g.get("RetryButton", OBJ(WIDGET)), "Visible")
+    hide_tiles(g, tiles)
+    g.last = None
+    n = g.length(cat("ModId", INT.arr()), INT)
+    none = g.call(MATH, "SelectString", ins=[("A", STRING), ("B", STRING), ("bPickA", BOOL)], outs=[("ReturnValue", STRING)],
+                  pure=True, defaults={"A": "No mods found", "B": ""})
+    g.link(g.m("EqualEqual_IntInt", g.length(cat("ModId", INT.arr()), INT), 0), none["bPickA"])
+    m1 = msg(none["ReturnValue"])
+    g.link(s2["else"], m1["execute"])
+    g.set_vis(g.get("RetryButton", OBJ(WIDGET)), "Collapsed")
+    g.set("PageCount", INT, cat("TotalPages", INT))
+    g.set("PageIndex", INT, cat("Page", INT))
+    page = g.concat(g.concat(g.concat("Page ", g.int_str(cat("Page", INT))), " of "), g.int_str(cat("TotalPages", INT)))
+    g.set_text(g.get("PageText", OBJ(TEXTBLOCK)), g.to_text(page))
+    loop = g.for_loop(0, g.m("Subtract_IntInt", g.length(tiles(), OBJ(TILE)), 1, out=INT))
+    g.last = None
+    i = loop["Index"]
+    tile = lambda: g.index(tiles(), OBJ(TILE), i)
+    has = g.branch(g.m("Less_IntInt", i, n))
+    g.link(loop["LoopBody"], has["execute"])
+    f = g.call(TILE, "Fill", ins=TILE_FILL, target=TILE)
+    g.link(tile(), f["self"])
+    for pname, var, ty in (("ModName", "Name", STRING), ("Author", "Author", STRING), ("Downloads", "Downloads", STRING),
+                           ("ThumbPath", "ThumbPath", STRING), ("Badge", "Badge", INT), ("Id", "ModId", INT)):
+        g.link(g.index(cat(var, ty.arr()), ty, i), f[pname])
+    g.last = None
+    cl = g.call(TILE, "Clear", target=TILE)
+    g.link(has["else"], cl["execute"])
+    g.link(tile(), cl["self"])
+
+
+def details_graph(g):
+    """The details view: opened by a tile click (the actor's LastDetailsId changes), refreshed every 0.25 s."""
+    owner = lambda: g.get("Owner", OBJ(ACTOR))
+    det = lambda var, ty: g.member(DETAILS, g.get("Details", OBJ(DETAILS)), var, ty)
+    txt = lambda name, value: g.set_text(g.get(name, OBJ(TEXTBLOCK)), g.to_text(value))
+    action = lambda: g.get("DetailsAction", INT)
+
+    g.section()
+    g.custom_event("OpenDetails")
+    g.set("DetailsOpen", BOOL, default="true")
+    g.set("DetailsWait", INT, default="0")
+    g.set("DetailsAction", INT, default="1")  # nothing to click until the answer comes
+    g.set_vis(g.get("BrowsePanel", OBJ(WIDGET)), "Collapsed")
+    g.set_vis(g.get("DetailsPanel", OBJ(WIDGET)), "SelfHitTestInvisible")
+    txt("TitleText", "Loading\u2026")
+    for name in ("MetaText", "ShortText", "ReasonText", "DescText", "DepsText"):
+        txt(name, "")
+    g.set_vis(g.get("DepsTitle", OBJ(WIDGET)), "Collapsed")
+    g.set_vis(g.get("ActionButton", OBJ(WIDGET)), "Hidden")
+    g.set_vis(g.get("BigImage", OBJ(WIDGET)), "Hidden")
+    g.set("DetailsImage", STRING, default="")
+
+    g.section()
+    g.custom_event("CloseDetails")
+    g.set("DetailsOpen", BOOL, default="false")
+    g.set_vis(g.get("DetailsPanel", OBJ(WIDGET)), "Collapsed")
+    g.branch(g.get("BrowseOpen", BOOL))
+    g.set_vis(g.get("BrowsePanel", OBJ(WIDGET)), "SelfHitTestInvisible")
+
+    g.section()
+    g.bound_event("BackButton2", "WBP_ModUpdates", "menu")
+    g.call(None, "CloseDetails")
+
+    g.section()
+    g.bound_event("PageButton2", "WBP_ModUpdates", "menu")
+    g.branch(g.m("NotEqual_StrStr", g.get("DetailsUrl", STRING), "", ty=STRING, parent=STR))
+    lu = g.call(SYS, "LaunchURL", ins=[("URL", STRING)])
+    g.link(g.get("DetailsUrl", STRING), lu["URL"])
+
+    # The action button: 0 download, 2 update the installed folder, 5 open the page, 6 link the installed folder.
+    g.section()
+    g.bound_event("ActionButton", "WBP_ModUpdates", "menu")
+    g.branch(g.is_valid(owner()))
+    b0 = g.branch(g.m("EqualEqual_IntInt", action(), 0))
+    c = g.call(ACTOR, "DownloadMod", ins=[("ModId", INT)], target=ACTOR)
+    g.link(owner(), c["self"])
+    g.link(g.get("DetailsModId", INT), c["ModId"])
+    g.last = None
+    b2 = g.branch(g.m("EqualEqual_IntInt", action(), 2))
+    g.link(b0["else"], b2["execute"])
+    c = g.call(ACTOR, "SendRequest", ins=[("Action", INT), ("Folders", STRING.arr())], target=ACTOR, defaults={"Action": "1"})
+    g.link(owner(), c["self"])
+    g.link(g.make_array(STRING, [g.get("DetailsLink", STRING)]), c["Folders"])
+    g.last = None
+    b5 = g.branch(g.m("EqualEqual_IntInt", action(), 5))
+    g.link(b2["else"], b5["execute"])
+    lu = g.call(SYS, "LaunchURL", ins=[("URL", STRING)])
+    g.link(g.get("DetailsUrl", STRING), lu["URL"])
+    g.last = None
+    b6 = g.branch(g.m("EqualEqual_IntInt", action(), 6))
+    g.link(b5["else"], b6["execute"])
+    c = g.call(ACTOR, "LinkMod", ins=[("ModId", INT), ("Folder", STRING)], target=ACTOR)
+    g.link(owner(), c["self"])
+    g.link(g.get("DetailsModId", INT), c["ModId"])
+    g.link(g.get("DetailsLink", STRING), c["Folder"])
+
+    # DetailsTick: open on a new details request; show the agent's answer for the latest one.
+    g.section()
+    g.custom_event("DetailsTick")
+    g.branch(g.m("BooleanAND", g.get("BrowseOpen", BOOL), g.is_valid(owner()), ty=BOOL))
+    seq = g.sequence(2)
+    g.last = None
+    nb = g.branch(g.m("NotEqual_IntInt", g.member(ACTOR, owner(), "LastDetailsId", INT), g.get("DetailsSeen", INT)))
+    g.link(seq["then_0"], nb["execute"])
+    g.set("DetailsSeen", INT, g.member(ACTOR, owner(), "LastDetailsId", INT))
+    g.branch(g.m("BooleanAND", g.m("NotEqual_IntInt", g.get("DetailsSeen", INT), 0), g.not_(g.get("DetailsOpen", BOOL)), ty=BOOL))
+    g.call(None, "OpenDetails")
+    g.last = None
+    op = g.branch(g.get("DetailsOpen", BOOL))
+    g.link(seq["then_1"], op["execute"])
+    seq2 = g.sequence(2)
+    g.last = None
+    ex, _ = g.load_slot("ModUpdater_Details", DETAILS, "Save Game Mod Updater Details", "Details")
+    g.link(seq2["then_0"], ex["Condition"].links[0].node["execute"])  # DoesSaveGameExist
+    g.last = None
+    mine = g.m("BooleanAND", g.is_valid(g.get("Details", OBJ(DETAILS))),
+               g.m("EqualEqual_IntInt", det("ForRequestId", INT), g.member(ACTOR, owner(), "LastDetailsId", INT)), ty=BOOL)
+    b_mine = g.branch(mine)
+    g.link(seq2["then_1"], b_mine["execute"])
+    # Not answered yet: after 15 s, say the agent is not answering.
+    g.last = None
+    w = g.set("DetailsWait", INT, g.m("Add_IntInt", g.get("DetailsWait", INT), 1, out=INT))
+    g.link(b_mine["else"], w["execute"])
+    g.branch(g.m("GreaterEqual_IntInt", g.get("DetailsWait", INT), 60))
+    txt("ReasonText", "Updater component not responding")
+    # Loading / error / the mod.
+    g.last = None
+    s0 = g.branch(g.m("EqualEqual_IntInt", det("Status", INT), 0))
+    g.link(b_mine["then"], s0["execute"])
+    txt("TitleText", "Loading\u2026")
+    g.last = None
+    s2 = g.branch(g.m("EqualEqual_IntInt", det("Status", INT), 2))
+    g.link(s0["else"], s2["execute"])
+    txt("TitleText", "")
+    txt("ReasonText", det("ErrorText", STRING))
+    g.last = None
+    t = txt("TitleText", det("Name", STRING))
+    g.link(s2["else"], t["execute"])
+    meta = g.concat(g.concat(g.concat(g.concat(g.concat(g.concat(g.concat("by ", det("Author", STRING)), "  \u00b7  v"),
+                                                        det("Version", STRING)), "  \u00b7  updated "),
+                                      det("Updated", STRING)), "  \u00b7  "), g.concat(det("Downloads", STRING), " downloads"))
+    txt("MetaText", meta)
+    txt("ShortText", det("ShortDesc", STRING))
+    txt("DescText", det("Description", STRING))
+    txt("ReasonText", det("ActionReason", STRING))
+    g.set("DetailsAction", INT, det("Action", INT))
+    g.set("DetailsModId", INT, det("ModId", INT))
+    g.set("DetailsLink", STRING, det("LinkFolder", STRING))
+    g.set("DetailsUrl", STRING, det("PageUrl", STRING))
+    # Button label; "DOWNLOADING 42%" while downloading. Installed / downloading / queued cannot be clicked.
+    pct = g.call(MATH, "FTrunc", ins=[("A", REAL)], outs=[("ReturnValue", INT)], pure=True)
+    g.link(g.m("Multiply_DoubleDouble", det("Progress", REAL), 100, out=REAL, ty=REAL), pct["A"])
+    tail = g.call(MATH, "SelectString", ins=[("A", STRING), ("B", STRING), ("bPickA", BOOL)], outs=[("ReturnValue", STRING)],
+                  pure=True, defaults={"B": ""})
+    g.link(g.concat(g.concat(" ", g.int_str(pct["ReturnValue"])), "%"), tail["A"])
+    g.link(g.m("EqualEqual_IntInt", action(), 3), tail["bPickA"])
+    label = g.concat(g.index(g.make_array(STRING, item_defaults=DETAIL_ACTIONS), STRING, action()), tail["ReturnValue"])
+    sbt = g.call(TEXTBUTTON, "SetButtonText", ins=[("InButtonText", TEXT)], target=TEXTBUTTON)
+    g.link(g.get("ActionButton", OBJ(TEXTBUTTON)), sbt["self"])
+    g.link(g.to_text(label), sbt["InButtonText"])
+    g.set_vis(g.get("ActionButton", OBJ(WIDGET)), "Visible")
+    busy = g.m("BooleanOR", g.m("BooleanOR", g.m("EqualEqual_IntInt", action(), 1), g.m("EqualEqual_IntInt", action(), 3),
+                                ty=BOOL), g.m("EqualEqual_IntInt", action(), 4), ty=BOOL)
+    en = g.call(WIDGET, "SetIsEnabled", ins=[("bInIsEnabled", BOOL)], target=WIDGET)
+    g.link(g.get("ActionButton", OBJ(WIDGET)), en["self"])
+    g.link(g.not_(busy), en["bInIsEnabled"])
+    # Required mods: one line each.
+    g.set("DepsLines", STRING, default="")
+    n = g.length(det("DepName", STRING.arr()), INT)
+    loop = g.for_loop(0, g.m("Subtract_IntInt", n, 1, out=INT))
+    g.last = None
+    i = loop["Index"]
+    line = g.concat(g.concat(g.index(det("DepName", STRING.arr()), STRING, i), "  ......  "),
+                    g.concat(g.index(g.make_array(STRING, item_defaults=DEP_STATES), STRING,
+                                     g.index(det("DepState", INT.arr()), INT, i)), "\n"))
+    sl = g.set("DepsLines", STRING, g.concat(g.get("DepsLines", STRING), line))
+    g.link(loop["LoopBody"], sl["execute"])
+    g.last = None
+    dt = txt("DepsText", g.get("DepsLines", STRING))
+    g.link(loop["Completed"], dt["execute"])
+    bd = g.branch(g.m("Greater_IntInt", n, 0))
+    v1 = g.set_vis(g.get("DepsTitle", OBJ(WIDGET)), "HitTestInvisible")
+    g.last = None
+    v2 = g.set_vis(g.get("DepsTitle", OBJ(WIDGET)), "Collapsed")
+    g.link(bd["else"], v2["execute"])
+    g.join(v1["then"], v2["then"])
+    # Picture: load only when the file changed.
+    g.branch(g.m("NotEqual_StrStr", det("ImagePath", STRING), g.get("DetailsImage", STRING), ty=STRING, parent=STR))
+    g.set("DetailsImage", STRING, det("ImagePath", STRING))
+    hb = g.branch(g.m("NotEqual_StrStr", g.get("DetailsImage", STRING), "", ty=STRING, parent=STR))
+    imp = g.call(RENDER, "ImportFileAsTexture2D", ins=[("WorldContextObject", OBJ(ncls("/Script/CoreUObject.Object"))),
+                                                       ("Filename", STRING)], outs=[("ReturnValue", OBJ(TEX2D))])
+    g.link(g.get("DetailsImage", STRING), imp["Filename"])
+    setb = g.call(IMAGE, "SetBrushFromTexture", ins=[("Texture", OBJ(TEX2D)), ("bMatchSize", BOOL)], target=IMAGE,
+                  defaults={"bMatchSize": "false"})
+    g.link(g.get("BigImage", OBJ(IMAGE)), setb["self"])
+    g.link(imp["ReturnValue"], setb["Texture"])
+    g.set_vis(g.get("BigImage", OBJ(WIDGET)), "HitTestInvisible")
+    g.last = None
+    hh = g.set_vis(g.get("BigImage", OBJ(WIDGET)), "Hidden")
+    g.link(hb["else"], hh["execute"])
+
+
+def hide_tiles(g, tiles):
+    loop = g.for_loop(0, g.m("Subtract_IntInt", g.length(tiles(), OBJ(TILE)), 1, out=INT))
+    g.last = None
+    cl = g.call(TILE, "Clear", target=TILE)
+    g.link(loop["LoopBody"], cl["execute"])
+    g.link(g.index(tiles(), OBJ(TILE), loop["Index"]), cl["self"])
+    g.last = None
 
 
 def row_graph():
@@ -839,6 +1422,59 @@ def row_graph():
     return g
 
 
+# Short enough for the tile's text column (about 20 characters); the details view spells them out.
+BADGES = ["", "INSTALLED", "UPDATE AVAILABLE", "DOWNLOADING", "QUEUED", "SITE ONLY", "INSTALLED (UNLINKED)"]
+SORTS = ["Most downloaded", "Recently updated", "Newest", "Most liked", "Name"]
+# ModWorkshop categories for PAYDAY 3 that hold PDML mods (id 0 = all). The API combines category_id with the PDML
+# tag as "both"; a second tag would be "either", which is why this filters by category, not tag.
+CATEGORIES = [("All categories", 0), ("Music", 872), ("Interface", 857), ("Audio", 882), ("Weapons", 862),
+              ("World", 861), ("Misc", 877), ("Pickups", 881), ("Masks", 865), ("Equipment", 863),
+              ("Characters", 867), ("Libraries", 876)]
+TILE_FILL = [("ModName", STRING), ("Author", STRING), ("Downloads", STRING), ("ThumbPath", STRING), ("Badge", INT),
+             ("Id", INT)]
+
+
+def tile_graph():
+    """One mod in the browse grid. The screen fills it from the catalog (Fill) or hides it past the list end (Clear)."""
+    g = Graph(TILE)
+    ev = g.custom_event("Fill", TILE_FILL)
+    g.call(WIDGET, "SetVisibility", ins=[("InVisibility", VIS)], defaults={"InVisibility": "Visible"})
+    g.set("ModId", INT, ev["Id"])
+    g.set_text(g.get("NameText", OBJ(TEXTBLOCK)), g.to_text(ev["ModName"]))
+    g.set_text(g.get("AuthorText", OBJ(TEXTBLOCK)), g.to_text(g.concat("by ", ev["Author"])))
+    g.set_text(g.get("DownloadsText", OBJ(TEXTBLOCK)), g.to_text(g.concat(ev["Downloads"], " downloads")))
+    label = g.index(g.make_array(STRING, item_defaults=BADGES), STRING, ev["Badge"])
+    g.set_text(g.get("BadgeText", OBJ(TEXTBLOCK)), g.to_text(label))
+    # A new picture only when the file changed (loading a PNG every refresh would be wasteful).
+    g.branch(g.m("NotEqual_StrStr", ev["ThumbPath"], g.get("ThumbShown", STRING), ty=STRING, parent=STR))
+    g.set("ThumbShown", STRING, ev["ThumbPath"])
+    b = g.branch(g.m("NotEqual_StrStr", ev["ThumbPath"], "", ty=STRING, parent=STR))
+    imp = g.call(RENDER, "ImportFileAsTexture2D", ins=[("WorldContextObject", OBJ(ncls("/Script/CoreUObject.Object"))),
+                                                       ("Filename", STRING)], outs=[("ReturnValue", OBJ(TEX2D))])
+    g.link(ev["ThumbPath"], imp["Filename"])
+    setb = g.call(IMAGE, "SetBrushFromTexture", ins=[("Texture", OBJ(TEX2D)), ("bMatchSize", BOOL)], target=IMAGE,
+                  defaults={"bMatchSize": "false"})
+    g.link(g.get("Thumb", OBJ(IMAGE)), setb["self"])
+    g.link(imp["ReturnValue"], setb["Texture"])
+    g.set_vis(g.get("Thumb", OBJ(IMAGE)), "HitTestInvisible")
+    g.last = None
+    h = g.set_vis(g.get("Thumb", OBJ(IMAGE)), "Hidden")
+    g.link(b["else"], h["execute"])
+
+    g.section()
+    g.custom_event("Clear")
+    g.call(WIDGET, "SetVisibility", ins=[("InVisibility", VIS)], defaults={"InVisibility": "Hidden"})
+    g.set("ModId", INT, default="0")
+
+    g.section()
+    g.bound_event("TileButton", "WBP_ModTile", "button")
+    g.branch(g.m("BooleanAND", g.is_valid(g.get("Owner", OBJ(ACTOR))), g.m("Greater_IntInt", g.get("ModId", INT), 0), ty=BOOL))
+    c = g.call(ACTOR, "ShowDetails", ins=[("ModId", INT)], target=ACTOR)
+    g.link(g.get("Owner", OBJ(ACTOR)), c["self"])
+    g.link(g.get("ModId", INT), c["ModId"])
+    return g
+
+
 def toast_graph():
     g = Graph(TOAST)
     g.event(USERWIDGET, "Construct")
@@ -868,6 +1504,8 @@ class W:
     SLOT = {"VerticalBox": "VerticalBoxSlot", "HorizontalBox": "HorizontalBoxSlot", "Border": "BorderSlot",
             "Button": "ButtonSlot", "ScrollBox": "ScrollBoxSlot", "CanvasPanel": "CanvasPanelSlot",
             "SizeBox": "SizeBoxSlot", "Overlay": "OverlaySlot"}
+    # Panels whose children get their slots at runtime (no slot objects in the paste).
+    NO_SLOTS = {"UniformGridPanel"}
 
     def __init__(self, kind, name, props=(), slot=(), children=(), var=False):
         self.kind, self.name, self.props, self.slot, self.children = kind, name, list(props), list(slot), list(children)
@@ -919,12 +1557,15 @@ def canvas(left, top, right, bottom, anchors=(0, 0, 0, 0), align=(0, 0), auto=Fa
     return s
 
 
-def layout_text(root):
+def layout_text(root, root_slot=()):
+    """root_slot: (name, value) slot properties applied to the root where it is pasted (as the editor's own copy)."""
     out = []
 
     def emit(w):
         lines = [f'Begin Object Class={w.cls()} Name="{w.name}"']
         slot_kind = W.SLOT.get(w.kind)
+        if w.kind in W.NO_SLOTS:
+            assert not w.children
         for i, c in enumerate(w.children):
             lines.append(f'   Begin Object Class=/Script/UMG.{slot_kind} Name="{slot_kind}_{w.name}_{i}"')
             lines.append("   End Object")
@@ -946,7 +1587,10 @@ def layout_text(root):
             emit(c)
 
     emit(root)
-    out.insert(1, f'Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"\n   WidgetName="{root.name}"\nEnd Object')
+    pair = [f'Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"', f'   WidgetName="{root.name}"']
+    pair += [f'   SlotPropertyNames({i})="{n}"' for i, (n, _) in enumerate(root_slot)]
+    pair += [f'   SlotPropertyValues({i})="{v}"' for i, (_, v) in enumerate(root_slot)]
+    out.insert(1, "\n".join(pair + ["End Object"]))
     return "\n".join(out) + "\n"
 
 
@@ -979,6 +1623,24 @@ def corner_brackets(margin=40, length=44, thick=3):
     return out
 
 
+def back_button():
+    # The game's button only highlights its text; BackHit covers the Esc key and the text, outlined on hover like the
+    # main menu's MENU button. The game button inside still answers Esc (its action input) but not the mouse.
+    clear = "TintColor=(SpecifiedColor=(R=0.0,G=0.0,B=0.0,A=0.0))"
+    # Hover: a dark box with a 2-unit white frame, like the game's MENU button. The frame takes the fill's opacity
+    # (a clear fill hid it), so the fill is opaque; pressed tints it green. (DrawAs=Border without an image draws
+    # nothing.)
+    box = lambda rgb: (f"DrawAs=RoundedBox,TintColor=(SpecifiedColor=(R={rgb[0]},G={rgb[1]},B={rgb[2]},A=1.0)),"
+                       "OutlineSettings=(Width=2.0,Color=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)),"
+                       "RoundingType=FixedRadius)")
+    back_style = (f"WidgetStyle=(Normal=(DrawAs=NoDrawType,{clear}),Hovered=({box((0.01, 0.03, 0.025))}),"
+                  f"Pressed=({box((0.04, 0.22, 0.14))}),"
+                  "NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))")
+    return W("Button", "BackHit", [back_style], canvas(110, -56, 0, 0, (0, 1, 0, 1), (0, 1), auto=True), [
+        W(GAME_ACTIONBUTTON, "BackButton", [f"ButtonText={loc('Back', 'BACK')}", 'ActionInput="UI_Cancel"',
+                                            "Visibility=HitTestInvisible"], [pad(10, 6, 14, 6)], var=True)], var=True)
+
+
 def screen_layout():
     header = W("VerticalBox", "Header", [], canvas(120, 70, 0, 0, auto=True), [
         stext("TerminalText", "<<CONNECT: MODUPDATER:://CHECK::USR$ROOT>>", "SBZS_Small", color=GREEN, var=False),
@@ -986,19 +1648,141 @@ def screen_layout():
           [pad(-96, 6, 0, 0), "HorizontalAlignment=HAlign_Left"]),  # the game widget pads its text ~96 units
         stext("SummaryText", "Checking for updates...", "SBZS_Body", color=GREEN, slot=[pad(0, 10, 0, 0)]),
         stext("BannerText", "", "SBZS_Body_Important", color=(1.0, 0.78, 0.2), slot=[pad(0, 4, 0, 0)]),
-        stext("TabText", "/    INSTALLED MODS    /", "SBZS_Header3", var=False, slot=[pad(0, 18, 0, 0)]),
     ])
     rows = W("ScrollBox", "RowsScroll", [], canvas(120, 320, 120, 150, (0, 0, 1, 1)),
              [W("VerticalBox", "RowsBox", [], [], var=True)])
-    back = W(GAME_ACTIONBUTTON, "BackButton", [f"ButtonText={loc('Back', 'BACK')}", 'ActionInput="UI_Cancel"'],
-             canvas(120, -62, 0, 0, (0, 1, 0, 1), (0, 1), auto=True), var=True)
+    back = back_button()
     # Right, level with the "INSTALLED MODS" tab: the bottom centre is the game's own bar (party / settings)
     # and the top right is the game's player badge.
     update_all = game_button("UpdateAllButton", "UPDATE ALL", canvas(-120, 222, 0, 0, (1, 0, 1, 0), (1, 0), auto=True))
     hint = stext("HintText", "Updates are installed the next time PAYDAY 3 starts.", "SBZS_Description", var=False,
                  slot=canvas(-120, -66, 0, 0, (1, 1, 1, 1), (1, 1), auto=True))
     backdrop = image("Backdrop", (0.0, 0.015, 0.012, 0.86), canvas(0, 0, 0, 0, (0, 0, 1, 1)))
-    return W("CanvasPanel", "Root", [], [], [backdrop] + corner_brackets() + [header, rows, back, update_all, hint])
+    layer = browse_layer()
+    layer.slot = canvas(0, 0, 0, 0, (0, 0, 1, 1))
+    return W("CanvasPanel", "Root", [], [], [backdrop] + corner_brackets() + [header, rows, layer, back, update_all, hint])
+
+
+def tile_layout():
+    """One mod in the browse grid, boxed like a PDML Mod Manager card: thin green frame, picture left, text right."""
+    clear = "TintColor=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=0.0))"
+    style = (f"WidgetStyle=(Normal=({clear}),Hovered=(TintColor=(SpecifiedColor=(R={GREEN[0]},G={GREEN[1]},B={GREEN[2]},A=0.35))),"
+             f"Pressed=(TintColor=(SpecifiedColor=(R={GREEN[0]},G={GREEN[1]},B={GREEN[2]},A=0.55))),"
+             "NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))")
+    fill = ["HorizontalAlignment=HAlign_Fill", "VerticalAlignment=VAlign_Fill"]
+    thumb = W("SizeBox", "ThumbBox", ["WidthOverride=192.0", "HeightOverride=108.0", "bOverride_WidthOverride=True",
+                                      "bOverride_HeightOverride=True"], ["VerticalAlignment=VAlign_Top"], [
+        W("Overlay", "ThumbOverlay", [], [], [
+            image("ThumbBack", (0.03, 0.09, 0.07, 1.0), fill),
+            W("Image", "Thumb", ["ColorAndOpacity=(R=1.0,G=1.0,B=1.0,A=1.0)", "Visibility=Hidden"], fill, var=True)])])
+    text = W("VerticalBox", "TileText", [], ["Size=(SizeRule=Fill)", pad(12, 0, 0, 0)], [
+        stext("NameText", "Mod name", "SBZS_Body", wrap=True),
+        stext("AuthorText", "by author", "SBZS_Description", slot=[pad(0, 4, 0, 0)]),
+        stext("DownloadsText", "0 downloads", "SBZS_Description"),
+        stext("BadgeText", "", "SBZS_Small", color=GREEN, wrap=True, slot=[pad(0, 6, 0, 0)]),
+    ])
+    body = border("TileBody", (0.015, 0.05, 0.04, 0.80), pad(10, 10, 10, 10), fill,
+                  [W("HorizontalBox", "TileRow", [], [], [thumb, text])])
+    frame = border("TileFrame", (GREEN[0], GREEN[1], GREEN[2], 0.35), pad(1, 1, 1, 1), fill + [pad(0, 0, 0, 0)], [body])
+    return W("Button", "TileButton", [style, "IsFocusable=False", "Clipping=ClipToBounds"], [], [frame], var=True)
+
+
+def sized(widget, width, slot):
+    """The game's buttons are ~445 units wide; a SizeBox keeps a row of them on screen."""
+    return W("SizeBox", f"{widget.name}Size", [f"WidthOverride={width}.0", "bOverride_WidthOverride=True"], slot, [widget])
+
+
+# Dark box, white text: the default white box made typed text hard to read.
+WHITE = "(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0))"
+SEARCH_STYLE = ("WidgetStyle=(BackgroundColor=(SpecifiedColor=(R=0.015,G=0.05,B=0.04,A=0.95)),"
+                f"ForegroundColor={WHITE},FocusedForegroundColor={WHITE})")
+
+FILL_LAYOUT = ("(Offsets=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),"
+               "Anchors=(Minimum=(X=0.000000,Y=0.000000),Maximum=(X=1.000000,Y=1.000000)),Alignment=(X=0.000000,Y=0.000000))")
+
+
+def pick_box(name, prefix, labels, cols, left, width=300):
+    """A dark box of the game's buttons in rows of `cols`, closed until its button opens it."""
+    rows = []
+    for r in range(0, len(labels), cols):
+        rows.append(W("HorizontalBox", f"{name}Row{r // cols}", [], [pad(0, 0, 0, 6)], [
+            sized(game_button(f"{prefix}{i}", labels[i]), width, [pad(0 if i % cols == 0 else 8, 0, 0, 0)])
+            for i in range(r, min(r + cols, len(labels)))]))
+    return W("Border", name, ["BrushColor=(R=0.0,G=0.03,B=0.025,A=0.97)", "Padding=(Left=10,Top=10,Right=10,Bottom=4)",
+                              "Visibility=Collapsed"],
+             ["HorizontalAlignment=HAlign_Left", "VerticalAlignment=VAlign_Top", pad(left, 0, 0, 0)],
+             [W("VerticalBox", f"{name}Rows", [], [], rows)], var=True)
+
+
+def browse_layer():
+    """Tabs and the Browse panel: one full-screen layer pasted into the screen's Root canvas (anchors: fill)."""
+    mid = ["VerticalAlignment=VAlign_Center"]
+    tabs = W("HorizontalBox", "Tabs", [], canvas(120, 222, 0, 0, auto=True), [
+        game_button("InstalledTab", "INSTALLED MODS", mid), game_button("BrowseTab", "BROWSE MODWORKSHOP", mid + [pad(12, 0, 0, 0)])])
+    search = W("SizeBox", "SearchSize", ["WidthOverride=440.0", "bOverride_WidthOverride=True"], mid, [
+        W("EditableTextBox", "SearchBox", [f"HintText={loc('SearchHint', 'Search PDML mods, then press Enter')}",
+                                            SEARCH_STYLE], [], var=True)])
+    controls = W("HorizontalBox", "Controls", [], [pad(0, 0, 0, 10)], [
+        search,
+        sized(game_button("SortButton", SORTS[0].upper()), 300, mid + [pad(16, 0, 0, 0)]),
+        sized(game_button("CategoryButton", CATEGORIES[0][0].upper()), 300, mid + [pad(16, 0, 0, 0)]),
+        W("Spacer", "ControlsGap", [], ["Size=(SizeRule=Fill)"]),
+        sized(game_button("PrevButton", "PREV"), 180, mid),
+        stext("PageText", "Page 1 of 1", "SBZS_Body", slot=mid + [pad(12, 0, 12, 0)]),
+        sized(game_button("NextButton", "NEXT"), 180, mid),
+    ])
+    message = W("HorizontalBox", "MessageRow", [], [pad(0, 0, 0, 6)], [
+        stext("BrowseMessage", "", "SBZS_Body_Important", color=(1.0, 0.78, 0.2), slot=mid),
+        W(GAME_TEXTBUTTON, "RetryButton", [f"DefaultTextValue={loc('RetryButton', 'RETRY')}", "Visibility=Collapsed"],
+          mid + [pad(16, 0, 0, 0)], var=True)])
+    grid = W("UniformGridPanel", "TileGrid", ["SlotPadding=(Left=6.0,Top=6.0,Right=6.0,Bottom=6.0)"], ["Size=(SizeRule=Fill)"],
+             var=True)
+    grid.slot = ["HorizontalAlignment=HAlign_Fill", "VerticalAlignment=VAlign_Fill"]
+    # The boxes open over the tiles, under their buttons (the search box is 440 wide, each button 300 + 16 gap).
+    area = W("Overlay", "GridArea", [], ["Size=(SizeRule=Fill)"], [
+        grid,
+        pick_box("SortPick", "SortOpt", [x.upper() for x in SORTS], 1, 456),
+        pick_box("CatPick", "CatOpt", [n.upper() for n, _ in CATEGORIES], 3, 772, 270)])
+    panel = W("VerticalBox", "BrowsePanel", ["Visibility=Collapsed"], canvas(120, 290, 120, 150, (0, 0, 1, 1)),
+              [controls, message, area], var=True)
+    return W("CanvasPanel", "BrowseLayer", ["Visibility=SelfHitTestInvisible"], [], [tabs, panel, details_panel()])
+
+
+DETAIL_ACTIONS = ["DOWNLOAD", "INSTALLED", "UPDATE", "DOWNLOADING", "QUEUED FOR NEXT LAUNCH", "OPEN MOD PAGE",
+                  "LINK TO THIS PAGE"]
+DEP_STATES = ["installed", "will be downloaded too", "must be installed from the site", "installed (not linked)"]
+
+
+def details_panel():
+    """One mod: big picture and required mods on the left; name, facts, the action button and the description on
+    the right. Same place as BrowsePanel; the screen shows one or the other."""
+    mid = ["VerticalAlignment=VAlign_Center"]
+    fill = ["HorizontalAlignment=HAlign_Fill", "VerticalAlignment=VAlign_Fill"]
+    top = W("HorizontalBox", "DetailsTop", [], [pad(0, 0, 0, 10)], [
+        sized(game_button("BackButton2", "BACK TO LIST"), 300, mid)])
+    big = W("SizeBox", "BigThumb", ["WidthOverride=640.0", "HeightOverride=360.0", "bOverride_WidthOverride=True",
+                                    "bOverride_HeightOverride=True"], [], [
+        W("Overlay", "BigThumbOverlay", [], [], [
+            image("BigThumbBack", (0.03, 0.09, 0.07, 1.0), fill),
+            W("Image", "BigImage", ["ColorAndOpacity=(R=1.0,G=1.0,B=1.0,A=1.0)", "Visibility=Hidden"], fill, var=True)])])
+    left = W("VerticalBox", "DetailsLeft", [], [], [
+        big,
+        stext("DepsTitle", "REQUIRED MODS", "SBZS_Small", color=GREEN, slot=[pad(0, 14, 0, 4)]),
+        stext("DepsText", "", "SBZS_Description", wrap=True)])
+    actions = W("HorizontalBox", "ActionRow", [], [pad(0, 14, 0, 4)], [
+        sized(game_button("ActionButton", "DOWNLOAD"), 420, mid),
+        sized(game_button("PageButton2", "MOD PAGE"), 260, mid + [pad(12, 0, 0, 0)])])
+    right = W("VerticalBox", "DetailsRight", [], ["Size=(SizeRule=Fill)", pad(28, 0, 0, 0)], [
+        stext("TitleText", "", "SBZS_Header3", wrap=True),
+        stext("MetaText", "", "SBZS_Description", slot=[pad(0, 4, 0, 0)]),
+        stext("ShortText", "", "SBZS_Body", wrap=True, slot=[pad(0, 10, 0, 0)]),
+        actions,
+        stext("ReasonText", "", "SBZS_Body_Important", color=(1.0, 0.78, 0.2), wrap=True),
+        W("ScrollBox", "DescScroll", [], ["Size=(SizeRule=Fill)", pad(0, 12, 0, 0)], [
+            stext("DescText", "", "SBZS_Description", wrap=True)])])
+    body = W("HorizontalBox", "DetailsBody", [], ["Size=(SizeRule=Fill)"], [left, right])
+    return W("VerticalBox", "DetailsPanel", ["Visibility=Collapsed"], canvas(120, 290, 120, 150, (0, 0, 1, 1)),
+             [top, body], var=True)
 
 
 def toast_layout():
@@ -1014,7 +1798,10 @@ if __name__ == "__main__":
     files = {"layout_row.t3d": layout_text(row_layout()), "layout_screen.t3d": layout_text(screen_layout()),
              "layout_toast.t3d": layout_text(toast_layout()), "graph_actor.t3d": actor_graph().text(),
              "graph_screen.t3d": screen_graph().text(), "graph_row.t3d": row_graph().text(),
-             "graph_toast.t3d": toast_graph().text()}
+             "graph_toast.t3d": toast_graph().text(), "layout_tile.t3d": layout_text(tile_layout()),
+             "graph_tile.t3d": tile_graph().text(),
+             "layout_browse.t3d": layout_text(browse_layer(), [("LayoutData", FILL_LAYOUT)]),
+             "layout_back.t3d": layout_text(back_button(), [tuple(x.split("=", 1)) for x in back_button().slot])}
     for name, body in files.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\r\n") as f:
             f.write(body)

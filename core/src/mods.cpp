@@ -4,6 +4,7 @@
 
 #include <cctype>
 #include <fstream>
+#include <iterator>
 #include <regex>
 #include <sstream>
 
@@ -92,3 +93,40 @@ std::vector<ModInfo> ScanMods(const fs::path& modsDir) {
     return out;
 }
 }  // namespace mu
+
+namespace mu {
+bool AppendModLink(const std::filesystem::path& linksFile, std::string_view folder, std::string_view url) {
+    std::string text;
+    {
+        std::ifstream in(linksFile, std::ios::binary);
+        text.assign((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    }
+    auto trim = [](std::string_view s) {
+        const auto b = s.find_first_not_of(" \t\r\n");
+        if (b == std::string_view::npos) return std::string_view();
+        return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
+    };
+    const std::string wanted(trim(folder));
+    size_t pos = 0;
+    if (text.rfind("\xEF\xBB\xBF", 0) == 0) pos = 3;
+    while (pos < text.size()) {
+        size_t nl = text.find('\n', pos);
+        if (nl == std::string::npos) nl = text.size();
+        std::string_view line(text.data() + pos, nl - pos);
+        pos = nl + 1;
+        const auto eq = line.find('=');
+        if (eq == std::string_view::npos || trim(line).rfind('#', 0) == 0) continue;
+        const std::string have(trim(line.substr(0, eq)));
+        if (_stricmp(have.c_str(), wanted.c_str()) == 0) return false;
+    }
+    std::string add;
+    if (text.empty()) add = "# Folder = ModWorkshop page\r\n";
+    else if (text.back() != '\n') add = "\r\n";
+    add += wanted + " = " + std::string(trim(url)) + "\r\n";
+    std::error_code ec;
+    std::filesystem::create_directories(linksFile.parent_path(), ec);
+    std::ofstream out(linksFile, std::ios::binary | std::ios::app);
+    out << add;
+    return static_cast<bool>(out);
+}
+}

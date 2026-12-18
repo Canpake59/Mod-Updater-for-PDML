@@ -1,5 +1,8 @@
 #include "agent_core.h"
 
+#include "browser.h"
+#include <mu/browse_rules.h>
+
 #include <mu/crash.h>
 
 #include <mu/checker.h>
@@ -10,6 +13,8 @@
 
 #include <algorithm>
 #include <fstream>
+#include <functional>
+#include <set>
 #include <iterator>
 #include <windows.h>
 #include <objbase.h>
@@ -88,14 +93,15 @@ std::string NewSessionId() {
     return buf;
 }
 
-Agent::Agent(Paths paths, AgentConfig cfg, IHttp& http, LogFn log)
-    : paths_(std::move(paths)), cfg_(std::move(cfg)), http_(http), log_(std::move(log)) {}
+Agent::Agent(Paths paths, AgentConfig cfg, IHttp& http, LogFn log, BrowseShared* shared)
+    : paths_(std::move(paths)), cfg_(std::move(cfg)), http_(http), log_(std::move(log)), shared_(shared) {}
 
 fs::path Agent::RequestFile() const { return paths_.saveGamesDir / (std::string(kRequestSlot) + ".sav"); }
 
 void Agent::RunCheck() {
     try {
         RunCheckUnguarded();
+        PublishToShared();
         return;
     } catch (const std::exception& ex) {
         log_(std::string("Check failed: ") + ex.what());
@@ -105,6 +111,7 @@ void Agent::RunCheck() {
     // Keep going: finish the state so the menu isn't left on "Checking...", and keep answering requests.
     state_.checkComplete = true;
     WriteState();
+    PublishToShared();
 }
 
 void Agent::RunCheckUnguarded() {
@@ -195,7 +202,17 @@ void Agent::PollRequests() {
     if (!req || (lastRequestId_ && *lastRequestId_ == req->requestId)) return;
     lastRequestId_ = req->requestId;
     state_.lastRequestId = req->requestId;
-    if (req->action != RequestAction::Ping) queue_.push_back(std::move(*req));
+    const bool browse = req->action == RequestAction::Browse || req->action == RequestAction::Details;
+    if (browse && shared_) {
+        {
+            std::lock_guard lock(shared_->mu);
+            // One newest page and one newest details: a tile click never drops a page request, nor the reverse.
+            (req->action == RequestAction::Details ? shared_->pendingDetails : shared_->pendingBrowse) = std::move(*req);
+        }
+        shared_->cv.notify_one();
+    } else if (!browse && req->action != RequestAction::Ping) {
+        queue_.push_back(std::move(*req));
+    }
     WriteState();  // acknowledges the request
 }
 
@@ -220,6 +237,15 @@ void Agent::Handle(const RequestDoc& request) {
             if (m.status == ModStatus::UpdateAvailable) req.modFolders.push_back(m.folder);
     }
     log_("Request " + std::to_string(req.requestId) + ", action " + std::to_string(static_cast<int>(req.action)));
+    if (req.action == RequestAction::Download || req.action == RequestAction::Link) {
+        if (!shared_) return;
+        if (req.action == RequestAction::Download)
+            DownloadMod(req.modId);
+        else
+            LinkMod(req);
+        WriteState();
+        return;
+    }
     for (const auto& folder : req.modFolders) {
         ModEntry* m = FindMod(folder);
         if (!m) { log_("Unknown mod in request: " + folder); continue; }
@@ -360,3 +386,137 @@ void Agent::CompareContents(ModEntry& m) {
     settle(ModStatus::UpdateAvailable);
 }
 }  // namespace mu::agent
+
+namespace mu::agent {
+namespace {
+constexpr size_t kMaxModsPerDownload = 10;
+constexpr const char* kTooMany = "Too many dependencies; install the rest from the site";
+
+bool KnownInstalled(const std::vector<ModInfo>& installed, int64_t id) {
+    for (const auto& m : installed)
+        if (m.mwsId && *m.mwsId == id) return true;
+    return false;
+}
+}  // namespace
+
+void Agent::PublishToShared() {
+    if (!shared_) return;
+    std::map<int, ModStatus> status;
+    for (const auto& e : state_.mods)
+        for (const auto& m : mods_)
+            if (m.folder == e.folder && m.mwsId) status[*m.mwsId] = e.status;
+    std::lock_guard lock(shared_->mu);
+    shared_->installed = mods_;
+    shared_->updaterStatus = std::move(status);
+}
+
+void Agent::DownloadMod(int rootId) {
+    // Work out what to download: the mod and its required dependencies (and theirs). Each is listed after its
+    // own dependencies, with the mod that needs it.
+    std::vector<std::pair<MwsModDetails, int64_t>> order;
+    std::set<int64_t> visited;
+    size_t planned = 0;
+    auto block = [&](int64_t id, const std::string& why) {
+        std::lock_guard lock(shared_->mu);
+        shared_->blocked[static_cast<int>(id)] = why;
+        log_("Mod " + std::to_string(id) + ": " + why);
+    };
+    std::function<void(int64_t, int64_t)> visit = [&](int64_t id, int64_t neededBy) {
+        if (!visited.insert(id).second) return;  // a dependency loop, or listed twice
+        if (planned >= kMaxModsPerDownload) return block(id, kTooMany);
+        const auto r = ApiGet(http_, *shared_, cfg_.apiBase + "/mods/" + std::to_string(id));
+        if (r.status != 200) return block(id, r.status == 0 ? kOfflineText : r.status == 429 ? kBusyText
+                                                     : "ModWorkshop error (HTTP " + std::to_string(r.status) + ")");
+        auto d = ParseModDetails(r.body);
+        if (!d) return block(id, "ModWorkshop sent an unexpected answer");
+        ++planned;
+        std::vector<ModInfo> installed;
+        std::set<int> queued;
+        {
+            std::lock_guard lock(shared_->mu);
+            installed = shared_->installed;
+            queued = shared_->queued;
+        }
+        for (const auto& dep : d->deps) {
+            if (dep.optional || dep.modId == kPdmlModId || dep.offsite) continue;
+            if (KnownInstalled(installed, dep.modId) || queued.count(static_cast<int>(dep.modId))) continue;
+            if (MatchUnlinked(installed, dep.name, dep.primary ? dep.primary->name : std::string{})) continue;
+            visit(dep.modId, id);
+        }
+        order.emplace_back(std::move(*d), neededBy);
+    };
+    visit(rootId, 0);
+    // The mod first, then each dependency only if what needs it was staged: no orphaned libraries.
+    std::set<int64_t> staged;
+    for (auto it = order.rbegin(); it != order.rend(); ++it)
+        if ((it->second == 0 || staged.count(it->second)) && DownloadOne(it->first)) staged.insert(it->first.id);
+}
+
+bool Agent::DownloadOne(const MwsModDetails& d) {
+    const int id = static_cast<int>(d.id);
+    std::error_code ec;
+    const auto zip = paths_.dataDir / "downloads" / (std::to_string(id) + ".zip");
+    auto finish = [&](const std::string& why) {
+        fs::remove(zip, ec);
+        std::lock_guard lock(shared_->mu);
+        shared_->downloading.erase(id);
+        if (why.empty()) {
+            shared_->queued.insert(id);
+            shared_->blocked.erase(id);
+        } else {
+            shared_->blocked[id] = why;
+        }
+        log_(d.name + " (" + std::to_string(id) + "): " + (why.empty() ? "staged, installs at next launch" : why));
+        return why.empty();
+    };
+    FileChoice choice = ChooseFromDetails(d);
+    if (choice.needsFilesList) {
+        const auto r = ApiGet(http_, *shared_, cfg_.apiBase + "/mods/" + std::to_string(id) + "/files");
+        auto files = r.status == 200 ? ParseFilesResponse(r.body) : std::nullopt;
+        if (!files) return finish(r.status == 0 ? kOfflineText : r.status == 429 ? kBusyText : "Could not list the mod's files");
+        choice = ChooseFromFiles(d, *files);
+    }
+    if (!choice.file) return finish(choice.reason.empty() ? "No download on the mod page" : choice.reason);
+    if (!IsAllowedDownloadUrl(choice.file->downloadUrl, cfg_.extraAllowedHost))
+        return finish("Download host not allowed");
+    {
+        std::lock_guard lock(shared_->mu);
+        shared_->downloading[id] = 0.f;
+    }
+    fs::create_directories(zip.parent_path(), ec);
+    std::chrono::steady_clock::time_point last{};
+    log_(d.name + ": downloading " + choice.file->downloadUrl);
+    const bool ok = http_.Download(choice.file->downloadUrl, zip, [&](float p) {
+        {
+            std::lock_guard lock(shared_->mu);
+            shared_->downloading[id] = p;
+        }
+        auto now = std::chrono::steady_clock::now();
+        if (now - last >= std::chrono::milliseconds(250)) { last = now; PollRequests(); }
+    });
+    if (!ok) return finish(kDownloadFailedText);
+    if (auto problem = ArchiveProblem(zip)) return finish(*problem);
+    const std::string version = d.version.empty() ? choice.file->version : d.version;
+    auto r = ExtractNewModArchive(zip, paths_.dataDir / "staging", paths_.modsDir, paths_.disabledDir, version);
+    if (!r.ok) return finish(r.error);
+    // Link it to its page, so the updater keeps it current, unless its .uplugin already does.
+    const auto staged = paths_.dataDir / "staging" / fs::path(std::u8string(r.folder.begin(), r.folder.end()));
+    std::optional<ModInfo> info;
+    for (auto it = fs::directory_iterator(staged, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+        if (it->path().extension() == ".uplugin") info = ReadUplugin(it->path());
+    if (!info || !info->mwsId) AppendModLink(paths_.modsDir / "ModUpdater" / "ModLinks.txt", r.folder, d.pageUrl);
+    return finish({});
+}
+
+void Agent::LinkMod(const RequestDoc& req) {
+    const std::string url = "https://modworkshop.net/mod/" + std::to_string(req.modId);
+    AppendModLink(paths_.modsDir / "ModUpdater" / "ModLinks.txt", req.modFolder, url);
+    std::lock_guard lock(shared_->mu);
+    for (auto& m : shared_->installed)
+        if (_stricmp(m.folder.c_str(), req.modFolder.c_str()) == 0) {
+            m.mwsId = req.modId;
+            m.modPageUrl = url;
+        }
+    log_(req.modFolder + ": linked to " + url + " (checked for updates from the next launch)");
+}
+}

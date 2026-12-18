@@ -1,6 +1,6 @@
 #include <mu/mws.h>
 
-#include <nlohmann/json.hpp>
+#include "json_util.h"
 
 #include <algorithm>
 #include <cctype>
@@ -14,19 +14,8 @@ std::string UploadLabel(const MwsFile& f) {
 }
 namespace {
 using nlohmann::json;
-
-std::string Str(const json& j, const char* key) {
-    auto it = j.find(key);
-    if (it == j.end()) return {};
-    if (it->is_string()) return it->get<std::string>();
-    if (it->is_number()) return it->dump();
-    return {};
-}
-
-int64_t Int(const json& j, const char* key) {
-    auto it = j.find(key);
-    return (it != j.end() && it->is_number_integer()) ? it->get<int64_t>() : 0;
-}
+using detail::Int;
+using detail::Str;
 
 bool IEquals(std::string_view a, std::string_view b) {
     return a.size() == b.size() &&
@@ -48,17 +37,7 @@ std::optional<std::vector<MwsFile>> ParseFilesResponse(std::string_view text) {
     std::vector<MwsFile> out;
     for (const auto& f : *data) {
         if (!f.is_object()) continue;
-        MwsFile m;
-        m.id = Int(f, "id");
-        m.name = Str(f, "name");
-        m.version = Str(f, "version");
-        m.desc = Str(f, "desc");
-        m.type = Str(f, "type");
-        m.createdAt = Str(f, "created_at");
-        m.updatedAt = Str(f, "updated_at");
-        m.downloadUrl = Str(f, "download_url");
-        m.label = Str(f, "label");
-        m.size = Int(f, "size");
+        MwsFile m = detail::FileFromJson(f);
         out.push_back(std::move(m));
     }
     return out;

@@ -361,3 +361,68 @@ TEST_CASE("install_staged_drops_leftover_temp_folders") {
     CHECK_FALSE(fs::exists(t.p / "Mods/.crash-X"));
     CHECK_FALSE(fs::exists(t.p / "data/staging/.crash-X"));
 }
+
+// ---------------------------------------------------------------- new mods from the in-game browser
+TEST_CASE("new_mod_extract_stages_folder") {
+    TempDir t("mu_newmod_stage");
+    MakeZip(t.p / "n.zip", {{"NewMod/NewMod.uplugin", "{}"}, {"NewMod/Content/Paks/Windows/NewMod_P.pak", "PAK"},
+                            {"readme.txt", "hi"}});
+    auto r = mu::ExtractNewModArchive(t.p / "n.zip", t.p / "data/staging", t.p / "Mods", t.p / "DisabledMods", "2.0");
+    REQUIRE(r.ok);
+    CHECK(r.folder == "NewMod");
+    CHECK(fs::exists(t.p / "data/staging/NewMod/.complete"));
+    CHECK(fs::exists(t.p / "data/staging/NewMod/NewMod.uplugin"));
+    CHECK(fs::exists(t.p / "data/staging/NewMod/Content/Paks/Windows/NewMod_P.pak"));
+    CHECK_FALSE(fs::exists(t.p / "data/staging/NewMod/readme.txt"));
+}
+
+TEST_CASE("new_mod_extract_refuses_existing_folder") {
+    TempDir t("mu_newmod_exists");
+    MakeZip(t.p / "n.zip", {{"NewMod/NewMod.uplugin", "{}"}});
+    const char* kExists = "You already have a folder with this name";
+    for (const char* where : {"Mods/NewMod", "DisabledMods/newmod", "data/staging/NewMod"}) {
+        fs::remove_all(t.p / "Mods");
+        fs::remove_all(t.p / "DisabledMods");
+        fs::remove_all(t.p / "data");
+        fs::create_directories(t.p / where);
+        auto r = mu::ExtractNewModArchive(t.p / "n.zip", t.p / "data/staging", t.p / "Mods", t.p / "DisabledMods", "1");
+        CHECK_FALSE(r.ok);
+        CHECK(r.error == kExists);
+        CHECK_FALSE(fs::exists(t.p / "data/staging/NewMod/.complete"));
+    }
+}
+
+TEST_CASE("new_mod_folder_name_tricks_are_refused") {
+    TempDir t("mu_newmod_tricks");
+    fs::create_directories(t.p / "Mods/Foo");
+    fs::create_directories(t.p / "data/staging/Foo");  // a queued update for Foo
+    std::ofstream(t.p / "data/staging/Foo/.complete").put('1');
+    for (const char* entry : {"Foo./Foo..uplugin", "Foo /Foo .uplugin", "X/..uplugin"}) {
+        CAPTURE(entry);
+        MakeZip(t.p / "n.zip", {{entry, "{}"}});
+        auto r = mu::ExtractNewModArchive(t.p / "n.zip", t.p / "data/staging", t.p / "Mods", t.p / "DisabledMods", "1");
+        CHECK_FALSE(r.ok);
+        CHECK(fs::exists(t.p / "data/staging/Foo/.complete"));
+    }
+}
+
+TEST_CASE("new_mod_folder_check_ignores_non_ascii_case") {
+    TempDir t("mu_newmod_unicase");
+    fs::create_directories(t.p / fs::path(u8"Mods/Ärger"));
+    MakeZip(t.p / "n.zip", {{"\xc3\xa4rger/\xc3\xa4rger.uplugin", "{}"}});  // "ärger"
+    auto r = mu::ExtractNewModArchive(t.p / "n.zip", t.p / "data/staging", t.p / "Mods", t.p / "DisabledMods", "1");
+    CHECK_FALSE(r.ok);
+    CHECK(r.error == "You already have a folder with this name");
+}
+
+TEST_CASE("new_mod_then_install_staged_installs_it") {
+    TempDir t("mu_newmod_install");
+    fs::create_directories(t.p / "Mods");
+    MakeZip(t.p / "n.zip", {{"NewMod/NewMod.uplugin", "{\"VersionName\":\"2.0\"}"}, {"NewMod/Content/a.pak", "A"}});
+    REQUIRE(mu::ExtractNewModArchive(t.p / "n.zip", t.p / "data/staging", t.p / "Mods", t.p / "DisabledMods", "2.0").ok);
+    auto results = mu::InstallStaged(t.p / "Mods", t.p / "data");
+    REQUIRE(results.size() == 1);
+    CHECK(results[0].ok);
+    CHECK(fs::exists(t.p / "Mods/NewMod/NewMod.uplugin"));
+    CHECK(Read(t.p / "data/installed.json").find("\"2.0\"") != std::string::npos);
+}

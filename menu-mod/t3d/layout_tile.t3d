@@ -1,0 +1,178 @@
+Begin Object Class=/Script/UMG.Button Name="TileButton"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_TileButton_0"
+   End Object
+   Begin Object Name="ButtonSlot_TileButton_0"
+      Parent="/Script/UMG.Button'TileButton'"
+      Content="/Script/UMG.Border'TileFrame'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.ButtonSlot'ButtonSlot_TileButton_0'"
+   WidgetStyle=(Normal=(TintColor=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=0.0))),Hovered=(TintColor=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=0.35))),Pressed=(TintColor=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=0.55))),NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))
+   IsFocusable=False
+   Clipping=ClipToBounds
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="TileButton"
+End Object
+Begin Object Class=/Script/UMG.Border Name="TileFrame"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_TileFrame_0"
+   End Object
+   Begin Object Name="BorderSlot_TileFrame_0"
+      Parent="/Script/UMG.Border'TileFrame'"
+      Content="/Script/UMG.Border'TileBody'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_TileFrame_0'"
+   BrushColor=(R=0.11,G=0.85,B=0.52,A=0.35)
+   Padding=(Left=1,Top=1,Right=1,Bottom=1)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Border Name="TileBody"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_TileBody_0"
+   End Object
+   Begin Object Name="BorderSlot_TileBody_0"
+      Parent="/Script/UMG.Border'TileBody'"
+      Content="/Script/UMG.HorizontalBox'TileRow'"
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_TileBody_0'"
+   BrushColor=(R=0.015,G=0.05,B=0.04,A=0.8)
+   Padding=(Left=10,Top=10,Right=10,Bottom=10)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="TileRow"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_TileRow_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_TileRow_1"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_TileRow_0"
+      Parent="/Script/UMG.HorizontalBox'TileRow'"
+      Content="/Script/UMG.SizeBox'ThumbBox'"
+      VerticalAlignment=VAlign_Top
+   End Object
+   Begin Object Name="HorizontalBoxSlot_TileRow_1"
+      Parent="/Script/UMG.HorizontalBox'TileRow'"
+      Content="/Script/UMG.VerticalBox'TileText'"
+      Size=(SizeRule=Fill)
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_TileRow_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_TileRow_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="ThumbBox"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_ThumbBox_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_ThumbBox_0"
+      Parent="/Script/UMG.SizeBox'ThumbBox'"
+      Content="/Script/UMG.Overlay'ThumbOverlay'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_ThumbBox_0'"
+   WidthOverride=192.0
+   HeightOverride=108.0
+   bOverride_WidthOverride=True
+   bOverride_HeightOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="ThumbOverlay"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_ThumbOverlay_0"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_ThumbOverlay_1"
+   End Object
+   Begin Object Name="OverlaySlot_ThumbOverlay_0"
+      Parent="/Script/UMG.Overlay'ThumbOverlay'"
+      Content="/Script/UMG.Image'ThumbBack'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Begin Object Name="OverlaySlot_ThumbOverlay_1"
+      Parent="/Script/UMG.Overlay'ThumbOverlay'"
+      Content="/Script/UMG.Image'Thumb'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Slots(0)="/Script/UMG.OverlaySlot'OverlaySlot_ThumbOverlay_0'"
+   Slots(1)="/Script/UMG.OverlaySlot'OverlaySlot_ThumbOverlay_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="ThumbBack"
+   ColorAndOpacity=(R=0.03,G=0.09,B=0.07,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="Thumb"
+   ColorAndOpacity=(R=1.0,G=1.0,B=1.0,A=1.0)
+   Visibility=Hidden
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="TileText"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_TileText_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_TileText_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_TileText_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_TileText_3"
+   End Object
+   Begin Object Name="VerticalBoxSlot_TileText_0"
+      Parent="/Script/UMG.VerticalBox'TileText'"
+      Content="/Script/Starbreeze.SBZUITextBlock'NameText'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_TileText_1"
+      Parent="/Script/UMG.VerticalBox'TileText'"
+      Content="/Script/Starbreeze.SBZUITextBlock'AuthorText'"
+      Padding=(Left=0,Top=4,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="VerticalBoxSlot_TileText_2"
+      Parent="/Script/UMG.VerticalBox'TileText'"
+      Content="/Script/Starbreeze.SBZUITextBlock'DownloadsText'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_TileText_3"
+      Parent="/Script/UMG.VerticalBox'TileText'"
+      Content="/Script/Starbreeze.SBZUITextBlock'BadgeText'"
+      Padding=(Left=0,Top=6,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_TileText_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_TileText_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_TileText_2'"
+   Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_TileText_3'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="NameText"
+   Text=NSLOCTEXT("ModUpdater", "NameText", "Mod name")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body.SBZS_Body'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="AuthorText"
+   Text=NSLOCTEXT("ModUpdater", "AuthorText", "by author")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="DownloadsText"
+   Text=NSLOCTEXT("ModUpdater", "DownloadsText", "0 downloads")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="BadgeText"
+   Text=NSLOCTEXT("ModUpdater", "BadgeText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Small.SBZS_Small'"
+   ColorAndOpacity=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=1.0))
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object

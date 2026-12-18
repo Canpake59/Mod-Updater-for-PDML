@@ -72,16 +72,50 @@ std::optional<RequestDoc> FromGvas(const GvasDoc& doc) {
     if (!id || !action) return std::nullopt;
     auto pid = std::get_if<int32_t>(id);
     auto pact = std::get_if<int32_t>(action);
-    if (!pid || !pact || *pact < 1 || *pact > 5) return std::nullopt;
+    if (!pid || !pact || !((*pact >= 1 && *pact <= 5) || (*pact >= 10 && *pact <= 13))) return std::nullopt;
     const auto act = static_cast<RequestAction>(*pact);
-    // The engine leaves out empty arrays, so a ping has no ModFolders property at all.
-    std::vector<std::string> list;
+    // The engine leaves default values out of a save (empty arrays and strings, 0): a missing property is its default.
+    auto intOr = [&](const char* name, int32_t fallback) -> std::optional<int32_t> {
+        const auto* v = doc.Find(name);
+        if (!v) return fallback;
+        const auto* p = std::get_if<int32_t>(v);
+        return p ? std::optional<int32_t>(*p) : std::nullopt;
+    };
+    auto strOr = [&](const char* name) -> std::optional<std::string> {
+        const auto* v = doc.Find(name);
+        if (!v) return std::string{};
+        const auto* p = std::get_if<std::string>(v);
+        return p ? std::optional<std::string>(*p) : std::nullopt;
+    };
+    RequestDoc r{*pid, act, {}};
     if (folders) {
         auto pf = std::get_if<std::vector<std::string>>(folders);
         if (!pf) return std::nullopt;
-        list = *pf;
+        r.modFolders = *pf;
     }
-    if (list.empty() && act != RequestAction::Ping) return std::nullopt;
-    return RequestDoc{*pid, act, list};
+    auto query = strOr("Query"), modFolder = strOr("ModFolder");
+    auto sort = intOr("Sort", 0), page = intOr("Page", 1), modId = intOr("ModId", 0), category = intOr("Category", 0);
+    if (!query || !modFolder || !sort || !page || !modId || !category) return std::nullopt;
+    r.category = *category < 0 ? 0 : *category;
+    r.query = *query;
+    r.modFolder = *modFolder;
+    r.sort = *sort;
+    r.page = *page < 1 ? 1 : *page;
+    r.modId = *modId;
+    switch (act) {
+        case RequestAction::Ping:
+        case RequestAction::Browse:
+            return r;
+        case RequestAction::Details:
+        case RequestAction::Download:
+            if (r.modId <= 0) return std::nullopt;
+            return r;
+        case RequestAction::Link:
+            if (r.modId <= 0 || r.modFolder.empty()) return std::nullopt;
+            return r;
+        default:
+            if (r.modFolders.empty()) return std::nullopt;
+            return r;
+    }
 }
 }

@@ -4,7 +4,7 @@ Mod Updater for PDML (PAYDAY 3)
 Checks your PDML mods for updates on ModWorkshop once each time the game starts. A notice
 appears in the main menu when updates are available; press F7 to open the Mod Updates screen.
 Click Update (or Update all), then restart PAYDAY 3: downloaded updates are installed as the
-game starts.
+game starts. You can also browse ModWorkshop's PDML mods in the game and download new ones.
 
 Requires PDML.
 
@@ -36,6 +36,32 @@ The name on the left is the mod's folder name in PAYDAY3\Mods. Lines starting wi
 The file is read when the game starts, and it isn't replaced when you install a new version of the
 updater or of the mod. When a mod page has several files, the updater installs the one named like
 the mod or labelled PDML, never one labelled PAK.
+
+BROWSING MODWORKSHOP
+--------------------
+In Mod Updates (F7), BROWSE MODWORKSHOP shows the PDML mods for PAYDAY 3 on ModWorkshop, 12 a
+page: search (type, then press Enter), pick an order (most downloaded, recently updated, newest,
+most liked, name) or a category (music, interface, audio, weapons and more) from the boxes that
+open under those buttons, and page through them. Click a mod for its details, then DOWNLOAD.
+Its required mods are downloaded with it. Everything downloaded is installed the next time
+PAYDAY 3 starts, and the updater keeps it up to date from then on.
+
+Nothing is fetched from ModWorkshop for browsing until you open the tab.
+
+Some mods say SITE ONLY and offer OPEN MOD PAGE instead of DOWNLOAD. The reason is shown under
+the button:
+  - the author asks for downloads from the site only
+  - the download is a rar or 7z archive, or a PAK mod rather than a PDML mod
+  - the page has several files and none is clearly the PDML version
+  - the download contains program files (.dll, .exe and the like); the updater never installs those
+  - you already have a folder with that name in Mods
+If a required mod can't be installed this way, the details say which one; get it from its page.
+
+INSTALLED (UNLINKED) means a mod with that name is in your Mods folder but the updater doesn't
+know its page: LINK TO THIS PAGE in its details adds it to ModLinks.txt so it gets updates.
+
+Pictures are cached in %LOCALAPPDATA%\PAYDAY3\Saved\ModUpdater\thumbs (pictures unused for 30
+days are deleted, and the folder is kept under 100 MB).
 
 IF A MOD CRASHES THE GAME
 -------------------------

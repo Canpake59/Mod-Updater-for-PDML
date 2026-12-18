@@ -1,11 +1,13 @@
 // ModUpdaterAgent.dll: loaded by the stub (dsound.dll proxy) on a background thread.
 #include "agent_core.h"
+#include "browser.h"
 #include "winhttp_client.h"
 
 #include <chrono>
 #include <ctime>
 #include <fstream>
 #include <mutex>
+#include <thread>
 #include <windows.h>
 
 namespace fs = std::filesystem;
@@ -46,6 +48,25 @@ struct StartArgs {
     std::wstring gameRoot;
 };
 
+// The in-game browser's worker: list pages, details and thumbnails, so browsing never waits on the update check or
+// a download. Wakes when the agent thread hands it a request, and every 250 ms to refresh badges and progress.
+void BrowseLoop(mu::agent::Browser* browser, mu::agent::BrowseShared* shared, std::shared_ptr<FileLog> log) {
+    for (;;) {
+        try {
+            {
+                std::unique_lock lock(shared->mu);
+                shared->cv.wait_for(lock, std::chrono::milliseconds(250), [&] { return shared->pendingBrowse || shared->pendingDetails; });
+            }
+            browser->RunOnce();
+            browser->RefreshFromShared();
+        } catch (const std::exception& e) {
+            (*log)(std::string("Browse failed: ") + e.what());
+        } catch (...) {
+            (*log)("Browse failed: unknown error");
+        }
+    }
+}
+
 DWORD WINAPI AgentThread(void* p) {
     std::unique_ptr<StartArgs> args(static_cast<StartArgs*>(p));
     try {
@@ -55,8 +76,15 @@ DWORD WINAPI AgentThread(void* p) {
         const auto modsDir = paths.modsDir.u8string();  // .string() throws on names outside the ANSI code page
         (*log)("ModUpdater agent 0.1.0 started; mods: " + std::string(modsDir.begin(), modsDir.end()));
         if (cfg.apiBase != "https://api.modworkshop.net") (*log)("DEV: api_base_url = " + cfg.apiBase);
+        // Thumbnail cache upkeep: drop thumbnails unused for 30 days, keep the cache under 100 MB.
+        mu::TrimThumbCache(paths.dataDir / "thumbs", std::filesystem::file_time_type::clock::now());
         mu::agent::WinHttpClient http;
-        mu::agent::Agent agent(paths, cfg, http, [log](const std::string& s) { (*log)(s); });
+        // The browse worker gets its own HTTP client: WinHTTP sessions are not shared across threads here.
+        static mu::agent::WinHttpClient browseHttp;
+        static mu::agent::BrowseShared shared;
+        static mu::agent::Browser browser(paths, cfg, browseHttp, [log](const std::string& s) { (*log)(s); }, shared);
+        std::thread(BrowseLoop, &browser, &shared, log).detach();
+        mu::agent::Agent agent(paths, cfg, http, [log](const std::string& s) { (*log)(s); }, &shared);
         agent.RunCheck();
         (*log)("Check complete; watching for requests");
         for (;;) {

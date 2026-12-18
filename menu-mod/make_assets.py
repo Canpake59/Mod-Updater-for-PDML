@@ -39,9 +39,19 @@ T = lib.get_basic_type_by_name
 ARR = lib.get_array_type
 
 
+def has_var(bp, name):
+    # add_member_variable does not skip an existing name: it adds "Name_0". Ask the compiled class instead.
+    try:
+        unreal.get_default_object(bp.generated_class()).get_editor_property(name)
+        return True
+    except Exception:
+        return False
+
+
 def add_vars(bp, spec, expose=()):
     for name, ty in spec:
-        lib.add_member_variable(bp, name, ty)  # no-op (False) if it exists
+        if not has_var(bp, name):
+            lib.add_member_variable(bp, name, ty)
     for name in expose:
         lib.set_blueprint_variable_instance_editable(bp, name, True)
         lib.set_blueprint_variable_expose_on_spawn(bp, name, True)
@@ -55,25 +65,62 @@ add_vars(state, [("SessionId", T("string")), ("CheckComplete", T("bool")), ("Mod
                  ("ModPageUrl", ARR(T("string"))), ("Status", ARR(T("int"))), ("Progress", ARR(T("real"))),
                  ("ErrorText", ARR(T("string"))), ("StatusText", ARR(T("string"))), ("UpdateCount", T("int")),
                  ("Summary", T("string")), ("Banner", T("string")), ("LastRequestId", T("int"))])
-add_vars(request, [("RequestId", T("int")), ("Action", T("int")), ("ModFolders", ARR(T("string")))])
-for bp in (state, request):
+add_vars(request, [("RequestId", T("int")), ("Action", T("int")), ("ModFolders", ARR(T("string"))),
+                   ("Query", T("string")), ("Sort", T("int")), ("Page", T("int")), ("ModId", T("int")),
+                   ("ModFolder", T("string")), ("Category", T("int"))])
+# The browser's answers (written by the agent; property names must match core/src/browse_state.cpp).
+catalog = bp_with_parent("SaveGame_ModUpdater_Catalog", unreal.SaveGame)
+details = bp_with_parent("SaveGame_ModUpdater_Details", unreal.SaveGame)
+add_vars(catalog, [("ForRequestId", T("int")), ("Status", T("int")), ("ErrorText", T("string")), ("Page", T("int")),
+                   ("TotalPages", T("int")), ("ModId", ARR(T("int"))), ("Name", ARR(T("string"))),
+                   ("Author", ARR(T("string"))), ("Downloads", ARR(T("string"))), ("ThumbPath", ARR(T("string"))),
+                   ("Badge", ARR(T("int")))])
+add_vars(details, [("ForRequestId", T("int")), ("Status", T("int")), ("ErrorText", T("string")), ("ModId", T("int")),
+                   ("Name", T("string")), ("Author", T("string")), ("Version", T("string")), ("Updated", T("string")),
+                   ("Downloads", T("string")), ("ShortDesc", T("string")), ("Description", T("string")),
+                   ("PageUrl", T("string")), ("ImagePath", T("string")), ("Action", T("int")),
+                   ("ActionReason", T("string")), ("Progress", T("real")), ("LinkFolder", T("string")),
+                   ("DepName", ARR(T("string"))), ("DepState", ARR(T("int")))])
+for bp in (state, request, catalog, details):
     lib.compile_blueprint(bp)
 
 actor = unreal.load_asset(f"{ROOT}/BP_ModUpdater")
 screen = widget("WBP_ModUpdates")
 row = widget("WBP_ModUpdateRow")
 toast = widget("WBP_UpdateToast")
+tile = widget("WBP_ModTile")
 ref = lambda bp: lib.get_object_reference_type(bp.generated_class())
 
 add_vars(actor, [("NextRequestId", T("int")), ("PingId", T("int")), ("Acked", T("bool")), ("ToastDone", T("bool")),
                  ("KeyWasDown", T("bool")), ("Elapsed", T("int")), ("Missing", T("bool")),
-                 ("State", ref(state)), ("Screen", ref(screen)), ("Toast", ref(toast)), ("CategoryName", T("string"))])
-add_vars(screen, [("Owner", ref(actor)), ("Rows", ARR(ref(row)))], expose=["Owner"])
+                 ("State", ref(state)), ("Screen", ref(screen)), ("Toast", ref(toast)), ("CategoryName", T("string")),
+                 # request outbox (gen.py OUT_VARS) and the browser's request ids
+                 ("OutAction", ARR(T("int"))), ("OutFolders", ARR(T("string"))), ("OutQuery", ARR(T("string"))),
+                 ("OutSort", ARR(T("int"))), ("OutPage", ARR(T("int"))), ("OutModId", ARR(T("int"))),
+                 ("OutModFolder", ARR(T("string"))), ("OutCategory", ARR(T("int"))), ("SentId", T("int")), ("FlushWait", T("int")),
+                 ("ReplaceIdx", T("int")), ("LastBrowseId", T("int")), ("LastDetailsId", T("int"))])
+add_vars(screen, [("Owner", ref(actor)), ("Rows", ARR(ref(row))), ("Tiles", ARR(ref(tile))), ("Catalog", ref(catalog)),
+                  ("Details", ref(details)), ("BrowseOpen", T("bool")), ("SortIndex", T("int")),
+                  ("PageIndex", T("int")), ("PageCount", T("int")), ("BrowseWait", T("int")),
+                  # details view
+                  ("DetailsOpen", T("bool")), ("DetailsSeen", T("int")), ("DetailsWait", T("int")),
+                  ("DetailsAction", T("int")), ("DetailsModId", T("int")), ("DetailsLink", T("string")),
+                  ("DetailsUrl", T("string")), ("DetailsImage", T("string")), ("DepsLines", T("string")),
+                  ("LastBackTime", T("real")),
+                  # sort and category boxes
+                  ("SortOpen", T("bool")), ("CatOpen", T("bool")), ("CategoryIndex", T("int"))],
+         expose=["Owner"])
+add_vars(tile, [("Index", T("int")), ("Owner", ref(actor)), ("ModId", T("int")), ("ThumbShown", T("string"))],
+         expose=["Index", "Owner"])
 add_vars(row, [("Index", T("int")), ("Owner", ref(actor)), ("Folder", T("string")), ("Url", T("string")),
                ("Status", T("int"))], expose=["Index", "Owner"])
 add_vars(toast, [("Message", T("string"))], expose=["Message"])
-for bp in (actor, screen, row, toast):
+for bp in (actor, screen, row, toast, tile):
     lib.compile_blueprint(bp)
+# Esc must not pop the screen by itself: OnBackPressed (gen.py HandleBack) closes the details view first.
+unreal.get_default_object(screen.generated_class()).set_editor_property("bPopStackOnBackPressed", False)
+eal.save_loaded_asset(screen)
+log("bPopStackOnBackPressed", unreal.get_default_object(screen.generated_class()).get_editor_property("bPopStackOnBackPressed"))
 
 # Settings: group "ModUpdater" with keybind OpenModUpdates (F7) and toggle ShowNotification (on).
 da = unreal.load_asset(f"{ROOT}/DA_ModUpdater")
@@ -106,6 +153,6 @@ if len(settings) == 0 or "GROUP TITLE" in settings[0].export_text():
 else:
     log("settings exist", settings[0].export_text())
 
-for a in (state, request, actor, screen, row, toast):
+for a in (state, request, catalog, details, actor, screen, row, toast, tile):
     eal.save_loaded_asset(a)
 log("done")

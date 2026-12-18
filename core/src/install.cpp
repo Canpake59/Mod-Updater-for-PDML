@@ -7,6 +7,7 @@
 #include <cctype>
 #include <ctime>
 #include <fstream>
+#include <functional>
 #include <iterator>
 
 namespace fs = std::filesystem;
@@ -30,21 +31,37 @@ bool IEquals(std::string_view a, std::string_view b) {
            std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) { return std::tolower(x) == std::tolower(y); });
 }
 
-// Normalizes an archive entry name; false if it is absolute or escapes its root.
-bool SafeEntryName(std::string name, std::string& out) {
+bool SafeComponent(std::string_view c) {
+    if (c.empty() || c.back() == '.' || c.back() == ' ') return false;  // also "." and ".."
+    for (unsigned char ch : c)
+        if (ch < 0x20 || std::string_view("<>:\"|?*").find(static_cast<char>(ch)) != std::string_view::npos) return false;
+    std::string base(c.substr(0, c.find('.')));
+    while (!base.empty() && base.back() == ' ') base.pop_back();
+    for (auto& ch : base) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    static const char* kDevices[] = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};
+    for (const char* d : kDevices)
+        if (base == d) return false;
+    if (base.size() == 4 && (base.starts_with("COM") || base.starts_with("LPT")) && base[3] >= '0' && base[3] <= '9')
+        return false;
+    return true;
+}
+}  // namespace
+
+bool SafeArchiveEntryName(std::string name, std::string& out) {
     std::replace(name.begin(), name.end(), '\\', '/');
-    if (name.empty() || name[0] == '/' || name.find(':') != std::string::npos) return false;
+    if (name.empty() || name[0] == '/') return false;
     size_t start = 0;
-    while (start <= name.size()) {
+    while (start < name.size()) {
         size_t end = name.find('/', start);
         if (end == std::string::npos) end = name.size();
-        if (name.compare(start, end - start, "..") == 0) return false;
+        if (!SafeComponent(std::string_view(name).substr(start, end - start))) return false;
         start = end + 1;
     }
     out = std::move(name);
     return true;
 }
 
+namespace {
 void RemoveAllQuiet(const fs::path& p) {
     std::error_code ec;
     fs::remove_all(p, ec);
@@ -147,8 +164,13 @@ bool ModContentMatches(const fs::path& extractedModDir, const fs::path& installe
     return !ec;
 }
 
-ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const fs::path& stagingModDir,
-                                const std::string& version) {
+namespace {
+// Extracts the folder of the archive that holds its shallowest .uplugin into the directory destFor(stem) returns
+// (replaced), after checkStem(stem) accepts it (empty string = accepted, else the error). Writes .version (when
+// given) and .complete. Every entry is validated before anything is written.
+ExtractResult ExtractCore(const fs::path& zip, const std::function<std::string(const std::string&)>& checkStem,
+                          const std::function<fs::path(const std::string&)>& destFor, const std::string& version,
+                          std::string* stemOut = nullptr) {
     ExtractResult res;
     std::ifstream in(zip, std::ios::binary);
     if (!in) { res.error = "Could not open the downloaded file"; return res; }
@@ -161,7 +183,6 @@ ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const f
     }
     struct Closer { mz_zip_archive* z; ~Closer() { mz_zip_reader_end(z); } } closer{&z};
 
-    // Validate every entry before writing anything.
     const mz_uint count = mz_zip_reader_get_num_files(&z);
     std::vector<std::string> names(count);
     std::string upluginEntry;
@@ -169,7 +190,7 @@ ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const f
     for (mz_uint i = 0; i < count; ++i) {
         char buf[1024] = {};
         mz_zip_reader_get_filename(&z, i, buf, sizeof(buf));
-        if (!SafeEntryName(buf, names[i])) { res.error = "Archive contains an unsafe path"; return res; }
+        if (!SafeArchiveEntryName(buf, names[i])) { res.error = "Archive contains an unsafe path"; return res; }
         if (mz_zip_reader_is_file_a_directory(&z, i)) continue;
         if (!IEquals(ToUtf8(FromUtf8(names[i]).extension()), ".uplugin")) continue;
         size_t depth = static_cast<size_t>(std::count(names[i].begin(), names[i].end(), '/'));
@@ -177,13 +198,13 @@ ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const f
     }
     if (upluginEntry.empty()) { res.error = "Archive does not contain a .uplugin file"; return res; }
     const std::string stem = ToUtf8(FromUtf8(upluginEntry).stem());
-    if (!IEquals(stem, mod.upluginName) && !IEquals(stem, mod.folder)) {
-        res.error = "Archive is for a different mod (" + stem + ")";
-        return res;
-    }
+    if (!SafeComponent(stem)) { res.error = "Archive contains an unsafe path"; return res; }
+    if (std::string err = checkStem(stem); !err.empty()) { res.error = err; return res; }
+    if (stemOut) *stemOut = stem;
     const size_t slash = upluginEntry.rfind('/');
     const std::string prefix = slash == std::string::npos ? "" : upluginEntry.substr(0, slash + 1);
 
+    const fs::path stagingModDir = destFor(stem);
     RemoveAllQuiet(stagingModDir);
     std::error_code ec;
     fs::create_directories(stagingModDir, ec);
@@ -204,6 +225,45 @@ ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const f
     std::ofstream(stagingModDir / kCompleteMarker).put('1');
     res.ok = true;
     return res;
+}
+
+bool ExistsIgnoringCase(const fs::path& dir, const std::string& name) {
+    std::error_code ec;
+    if (fs::exists(dir / FromUtf8(name), ec)) return true;  // the file system's own case rules (non-ASCII too)
+    for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+        if (IEquals(ToUtf8(it->path().filename()), name)) return true;
+    return false;
+}
+}  // namespace
+
+ExtractResult ExtractModArchive(const fs::path& zip, const ModInfo& mod, const fs::path& stagingModDir,
+                                const std::string& version) {
+    return ExtractCore(
+        zip,
+        [&](const std::string& stem) {
+            return IEquals(stem, mod.upluginName) || IEquals(stem, mod.folder)
+                       ? std::string{}
+                       : "Archive is for a different mod (" + stem + ")";
+        },
+        [&](const std::string&) { return stagingModDir; }, version);
+}
+
+NewModExtract ExtractNewModArchive(const fs::path& zip, const fs::path& stagingRoot, const fs::path& modsDir,
+                                   const fs::path& disabledDir, const std::string& version) {
+    NewModExtract out;
+    std::string stem;
+    auto r = ExtractCore(
+        zip,
+        [&](const std::string& s) {
+            for (const auto* dir : {&modsDir, &disabledDir, &stagingRoot})
+                if (ExistsIgnoringCase(*dir, s)) return std::string("You already have a folder with this name");
+            return std::string{};
+        },
+        [&](const std::string& s) { return stagingRoot / FromUtf8(s); }, version, &stem);
+    out.ok = r.ok;
+    out.error = r.error;
+    if (r.ok) out.folder = stem;
+    return out;
 }
 
 std::vector<InstallResult> InstallStaged(const fs::path& modsDir, const fs::path& updaterDataDir) {

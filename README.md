@@ -1,6 +1,6 @@
 # Mod Updater for PDML
 
-An unofficial companion add-on for [PDML](https://modworkshop.net/mod/59255), the PAYDAY 3 mod loader. It checks installed PDML mods against their ModWorkshop pages once per game start, lets players update them from an in-game screen (F7), and installs updates at the next start. After a crash, it names the mod the game's crash report points to and offers to update it, roll it back, turn it off, or keep it.
+An unofficial companion add-on for [PDML](https://modworkshop.net/mod/59255), the PAYDAY 3 mod loader. It checks installed PDML mods against their ModWorkshop pages once per game start, lets players update them from an in-game screen (F7), and installs updates at the next start. Players can also browse ModWorkshop's PDML mods in the game and download new ones (with their required mods), installed at the next start. After a crash, it names the mod the game's crash report points to and offers to update it, roll it back, turn it off, or keep it.
 
 Player instructions are in [tools/README.txt](tools/README.txt), which ships in the release zip.
 

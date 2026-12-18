@@ -31,11 +31,19 @@ struct StateDoc {
     std::vector<ModEntry> mods;
 };
 
-enum class RequestAction : int32_t { Update = 1, Ignore = 2, Unignore = 3, Ping = 4, TurnOn = 5 };
+enum class RequestAction : int32_t {
+    Update = 1, Ignore = 2, Unignore = 3, Ping = 4, TurnOn = 5,
+    Browse = 10, Details = 11, Download = 12, Link = 13  // the in-game browser (browse_state.h)
+};
 struct RequestDoc {
     int32_t requestId = 0;
     RequestAction action = RequestAction::Update;
     std::vector<std::string> modFolders;
+    // Browser requests. The engine leaves default values out of a save, so missing means "", 0, page 1.
+    std::string query;
+    int32_t sort = 0, page = 1, modId = 0;
+    int32_t category = 0;  // ModWorkshop category id; 0 = all
+    std::string modFolder;
 };
 
 inline constexpr const char* kStateSlot = "ModUpdater_State";

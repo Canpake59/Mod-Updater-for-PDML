@@ -1,0 +1,27 @@
+Begin Object Class=/Script/UMG.Button Name="BackHit"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_BackHit_0"
+   End Object
+   Begin Object Name="ButtonSlot_BackHit_0"
+      Parent="/Script/UMG.Button'BackHit'"
+      Content="/Game/UI/Widgets/Menus/Generic/WBP_UI_ActionButton.WBP_UI_ActionButton_C'BackButton'"
+      Padding=(Left=10,Top=6,Right=14,Bottom=6)
+   End Object
+   Slots(0)="/Script/UMG.ButtonSlot'ButtonSlot_BackHit_0'"
+   WidgetStyle=(Normal=(DrawAs=NoDrawType,TintColor=(SpecifiedColor=(R=0.0,G=0.0,B=0.0,A=0.0))),Hovered=(DrawAs=RoundedBox,TintColor=(SpecifiedColor=(R=0.01,G=0.03,B=0.025,A=1.0)),OutlineSettings=(Width=2.0,Color=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)),RoundingType=FixedRadius)),Pressed=(DrawAs=RoundedBox,TintColor=(SpecifiedColor=(R=0.04,G=0.22,B=0.14,A=1.0)),OutlineSettings=(Width=2.0,Color=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)),RoundingType=FixedRadius)),NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="BackHit"
+   SlotPropertyNames(0)="LayoutData"
+   SlotPropertyNames(1)="bAutoSize"
+   SlotPropertyValues(0)="(Offsets=(Left=110,Top=-56,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Alignment=(X=0,Y=1))"
+   SlotPropertyValues(1)="True"
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Generic/WBP_UI_ActionButton.WBP_UI_ActionButton_C Name="BackButton"
+   ButtonText=NSLOCTEXT("ModUpdater", "Back", "BACK")
+   ActionInput="UI_Cancel"
+   Visibility=HitTestInvisible
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object

@@ -1,4 +1,5 @@
 #pragma once
+#include <mu/browse.h>
 #include <mu/http.h>
 #include <mu/ignore.h>
 #include <mu/mods.h>
@@ -31,10 +32,12 @@ struct AgentConfig {
 AgentConfig LoadConfig(const std::filesystem::path& ini);
 
 using LogFn = std::function<void(const std::string&)>;
+struct BrowseShared;  // browser.h
 
 class Agent {
 public:
-    Agent(Paths paths, AgentConfig cfg, IHttp& http, LogFn log);
+    // shared: the in-game browser's state (browser.h); null when there is no browse worker.
+    Agent(Paths paths, AgentConfig cfg, IHttp& http, LogFn log, BrowseShared* shared = nullptr);
     // Forgets any request left from an earlier launch, then checks every mod once and writes the state save.
     void RunCheck();
     // Handles ModUpdater_Request.sav if it holds a RequestId not handled yet. True if a request was handled.
@@ -52,6 +55,11 @@ private:
     // upload) and settles m as up to date or as an update.
     void CompareContents(ModEntry& m);
     ModEntry* FindMod(const std::string& folder);
+    // The in-game browser (needs shared_).
+    void PublishToShared();  // installed mods and update-check results, for badges and matching
+    void DownloadMod(int modId);
+    bool DownloadOne(const MwsModDetails& d);
+    void LinkMod(const RequestDoc& req);
     std::filesystem::path RequestFile() const;
 
     Paths paths_;
@@ -64,6 +72,7 @@ private:
     IgnoreList ignore_;
     std::optional<int32_t> lastRequestId_;
     std::deque<RequestDoc> queue_;
+    BrowseShared* shared_ = nullptr;
 };
 
 std::string NewSessionId();

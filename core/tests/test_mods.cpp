@@ -106,3 +106,44 @@ TEST_CASE("scan_applies_links_file") {
     CHECK_FALSE(find("Other").mwsId.has_value());  // not a ModWorkshop link: ignored
     fs::remove_all(root);
 }
+
+TEST_CASE("append_mod_link_adds_line_once") {
+    fs::path root = fs::temp_directory_path() / "mu_append_link";
+    fs::remove_all(root);
+    fs::create_directories(root / "NewMod");
+    std::ofstream(root / "NewMod" / "NewMod.uplugin") << R"({})";
+    const fs::path links = root / "ModUpdater" / "ModLinks.txt";
+    CHECK(mu::AppendModLink(links, "NewMod", "https://modworkshop.net/mod/48329"));
+    CHECK_FALSE(mu::AppendModLink(links, "newmod", "https://modworkshop.net/mod/1"));
+    auto mods = mu::ScanMods(root);
+    REQUIRE(mods.size() == 1);
+    CHECK(mods[0].mwsId == 48329);
+    fs::remove_all(root);
+}
+
+TEST_CASE("append_mod_link_keeps_existing_lines") {
+    fs::path root = fs::temp_directory_path() / "mu_append_keep";
+    fs::remove_all(root);
+    fs::create_directories(root);
+    const fs::path links = root / "ModLinks.txt";
+    const std::string before = "\xEF\xBB\xBF# mine\r\nMoolah = https://modworkshop.net/mod/47754";  // no final newline
+    std::ofstream(links, std::ios::binary) << before;
+    CHECK(mu::AppendModLink(links, "Other", "https://modworkshop.net/mod/5"));
+    std::ifstream in(links, std::ios::binary);
+    std::string after((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK(after == before + "\r\nOther = https://modworkshop.net/mod/5\r\n");
+    in.close();
+    fs::remove_all(root);
+}
+
+TEST_CASE("append_mod_link_creates_file_with_header") {
+    fs::path root = fs::temp_directory_path() / "mu_append_new";
+    fs::remove_all(root);
+    const fs::path links = root / "ModUpdater" / "ModLinks.txt";
+    CHECK(mu::AppendModLink(links, "A", "https://modworkshop.net/mod/9"));
+    std::ifstream in(links, std::ios::binary);
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK(text == "# Folder = ModWorkshop page\r\nA = https://modworkshop.net/mod/9\r\n");
+    in.close();
+    fs::remove_all(root);
+}

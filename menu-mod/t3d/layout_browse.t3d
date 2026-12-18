@@ -1,0 +1,1230 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="BrowseLayer"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_BrowseLayer_0"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_BrowseLayer_1"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_BrowseLayer_2"
+   End Object
+   Begin Object Name="CanvasPanelSlot_BrowseLayer_0"
+      Parent="/Script/UMG.CanvasPanel'BrowseLayer'"
+      Content="/Script/UMG.HorizontalBox'Tabs'"
+      LayoutData=(Offsets=(Left=120,Top=222,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=0,Y=0)),Alignment=(X=0,Y=0))
+      bAutoSize=True
+   End Object
+   Begin Object Name="CanvasPanelSlot_BrowseLayer_1"
+      Parent="/Script/UMG.CanvasPanel'BrowseLayer'"
+      Content="/Script/UMG.VerticalBox'BrowsePanel'"
+      LayoutData=(Offsets=(Left=120,Top=290,Right=120,Bottom=150),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)),Alignment=(X=0,Y=0))
+   End Object
+   Begin Object Name="CanvasPanelSlot_BrowseLayer_2"
+      Parent="/Script/UMG.CanvasPanel'BrowseLayer'"
+      Content="/Script/UMG.VerticalBox'DetailsPanel'"
+      LayoutData=(Offsets=(Left=120,Top=290,Right=120,Bottom=150),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)),Alignment=(X=0,Y=0))
+   End Object
+   Slots(0)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_BrowseLayer_0'"
+   Slots(1)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_BrowseLayer_1'"
+   Slots(2)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_BrowseLayer_2'"
+   Visibility=SelfHitTestInvisible
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="BrowseLayer"
+   SlotPropertyNames(0)="LayoutData"
+   SlotPropertyValues(0)="(Offsets=(Left=0.000000,Top=0.000000,Right=0.000000,Bottom=0.000000),Anchors=(Minimum=(X=0.000000,Y=0.000000),Maximum=(X=1.000000,Y=1.000000)),Alignment=(X=0.000000,Y=0.000000))"
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="Tabs"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Tabs_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Tabs_1"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Tabs_0"
+      Parent="/Script/UMG.HorizontalBox'Tabs'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'InstalledTab'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Tabs_1"
+      Parent="/Script/UMG.HorizontalBox'Tabs'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'BrowseTab'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Tabs_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Tabs_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="InstalledTab"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "InstalledTab", "INSTALLED MODS")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="BrowseTab"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "BrowseTab", "BROWSE MODWORKSHOP")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="BrowsePanel"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_BrowsePanel_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_BrowsePanel_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_BrowsePanel_2"
+   End Object
+   Begin Object Name="VerticalBoxSlot_BrowsePanel_0"
+      Parent="/Script/UMG.VerticalBox'BrowsePanel'"
+      Content="/Script/UMG.HorizontalBox'Controls'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=10)
+   End Object
+   Begin Object Name="VerticalBoxSlot_BrowsePanel_1"
+      Parent="/Script/UMG.VerticalBox'BrowsePanel'"
+      Content="/Script/UMG.HorizontalBox'MessageRow'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_BrowsePanel_2"
+      Parent="/Script/UMG.VerticalBox'BrowsePanel'"
+      Content="/Script/UMG.Overlay'GridArea'"
+      Size=(SizeRule=Fill)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_BrowsePanel_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_BrowsePanel_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_BrowsePanel_2'"
+   Visibility=Collapsed
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="Controls"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_2"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_3"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_4"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_5"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_Controls_6"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_0"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.SizeBox'SearchSize'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_1"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.SizeBox'SortButtonSize'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=16,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_2"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.SizeBox'CategoryButtonSize'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=16,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_3"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.Spacer'ControlsGap'"
+      Size=(SizeRule=Fill)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_4"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.SizeBox'PrevButtonSize'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_5"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/Starbreeze.SBZUITextBlock'PageText'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=12,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_Controls_6"
+      Parent="/Script/UMG.HorizontalBox'Controls'"
+      Content="/Script/UMG.SizeBox'NextButtonSize'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_2'"
+   Slots(3)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_3'"
+   Slots(4)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_4'"
+   Slots(5)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_5'"
+   Slots(6)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_Controls_6'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SearchSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SearchSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SearchSize_0"
+      Parent="/Script/UMG.SizeBox'SearchSize'"
+      Content="/Script/UMG.EditableTextBox'SearchBox'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SearchSize_0'"
+   WidthOverride=440.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.EditableTextBox Name="SearchBox"
+   HintText=NSLOCTEXT("ModUpdater", "SearchHint", "Search PDML mods, then press Enter")
+   WidgetStyle=(BackgroundColor=(SpecifiedColor=(R=0.015,G=0.05,B=0.04,A=0.95)),ForegroundColor=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)),FocusedForegroundColor=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortButtonSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortButtonSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortButtonSize_0"
+      Parent="/Script/UMG.SizeBox'SortButtonSize'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortButton'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortButtonSize_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortButton", "MOST DOWNLOADED")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CategoryButtonSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CategoryButtonSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CategoryButtonSize_0"
+      Parent="/Script/UMG.SizeBox'CategoryButtonSize'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CategoryButton'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CategoryButtonSize_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CategoryButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CategoryButton", "ALL CATEGORIES")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Spacer Name="ControlsGap"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="PrevButtonSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_PrevButtonSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_PrevButtonSize_0"
+      Parent="/Script/UMG.SizeBox'PrevButtonSize'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'PrevButton'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_PrevButtonSize_0'"
+   WidthOverride=180.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="PrevButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "PrevButton", "PREV")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="PageText"
+   Text=NSLOCTEXT("ModUpdater", "PageText", "Page 1 of 1")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body.SBZS_Body'"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="NextButtonSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_NextButtonSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_NextButtonSize_0"
+      Parent="/Script/UMG.SizeBox'NextButtonSize'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'NextButton'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_NextButtonSize_0'"
+   WidthOverride=180.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="NextButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "NextButton", "NEXT")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="MessageRow"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_MessageRow_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_MessageRow_1"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_MessageRow_0"
+      Parent="/Script/UMG.HorizontalBox'MessageRow'"
+      Content="/Script/Starbreeze.SBZUITextBlock'BrowseMessage'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_MessageRow_1"
+      Parent="/Script/UMG.HorizontalBox'MessageRow'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'RetryButton'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=16,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_MessageRow_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_MessageRow_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="BrowseMessage"
+   Text=NSLOCTEXT("ModUpdater", "BrowseMessage", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body_Important.SBZS_Body_Important'"
+   ColorAndOpacity=(SpecifiedColor=(R=1.0,G=0.78,B=0.2,A=1.0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="RetryButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "RetryButton", "RETRY")
+   Visibility=Collapsed
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="GridArea"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_GridArea_0"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_GridArea_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_GridArea_2"
+   End Object
+   Begin Object Name="OverlaySlot_GridArea_0"
+      Parent="/Script/UMG.Overlay'GridArea'"
+      Content="/Script/UMG.UniformGridPanel'TileGrid'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Begin Object Name="OverlaySlot_GridArea_1"
+      Parent="/Script/UMG.Overlay'GridArea'"
+      Content="/Script/UMG.Border'SortPick'"
+      HorizontalAlignment=HAlign_Left
+      VerticalAlignment=VAlign_Top
+      Padding=(Left=456,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="OverlaySlot_GridArea_2"
+      Parent="/Script/UMG.Overlay'GridArea'"
+      Content="/Script/UMG.Border'CatPick'"
+      HorizontalAlignment=HAlign_Left
+      VerticalAlignment=VAlign_Top
+      Padding=(Left=772,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.OverlaySlot'OverlaySlot_GridArea_0'"
+   Slots(1)="/Script/UMG.OverlaySlot'OverlaySlot_GridArea_1'"
+   Slots(2)="/Script/UMG.OverlaySlot'OverlaySlot_GridArea_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.UniformGridPanel Name="TileGrid"
+   SlotPadding=(Left=6.0,Top=6.0,Right=6.0,Bottom=6.0)
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Border Name="SortPick"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_SortPick_0"
+   End Object
+   Begin Object Name="BorderSlot_SortPick_0"
+      Parent="/Script/UMG.Border'SortPick'"
+      Content="/Script/UMG.VerticalBox'SortPickRows'"
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_SortPick_0'"
+   BrushColor=(R=0.0,G=0.03,B=0.025,A=0.97)
+   Padding=(Left=10,Top=10,Right=10,Bottom=4)
+   Visibility=Collapsed
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="SortPickRows"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_SortPickRows_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_SortPickRows_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_SortPickRows_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_SortPickRows_3"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_SortPickRows_4"
+   End Object
+   Begin Object Name="VerticalBoxSlot_SortPickRows_0"
+      Parent="/Script/UMG.VerticalBox'SortPickRows'"
+      Content="/Script/UMG.HorizontalBox'SortPickRow0'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_SortPickRows_1"
+      Parent="/Script/UMG.VerticalBox'SortPickRows'"
+      Content="/Script/UMG.HorizontalBox'SortPickRow1'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_SortPickRows_2"
+      Parent="/Script/UMG.VerticalBox'SortPickRows'"
+      Content="/Script/UMG.HorizontalBox'SortPickRow2'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_SortPickRows_3"
+      Parent="/Script/UMG.VerticalBox'SortPickRows'"
+      Content="/Script/UMG.HorizontalBox'SortPickRow3'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_SortPickRows_4"
+      Parent="/Script/UMG.VerticalBox'SortPickRows'"
+      Content="/Script/UMG.HorizontalBox'SortPickRow4'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_SortPickRows_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_SortPickRows_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_SortPickRows_2'"
+   Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_SortPickRows_3'"
+   Slots(4)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_SortPickRows_4'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="SortPickRow0"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_SortPickRow0_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_SortPickRow0_0"
+      Parent="/Script/UMG.HorizontalBox'SortPickRow0'"
+      Content="/Script/UMG.SizeBox'SortOpt0Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_SortPickRow0_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortOpt0Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortOpt0Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortOpt0Size_0"
+      Parent="/Script/UMG.SizeBox'SortOpt0Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortOpt0'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortOpt0Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortOpt0"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortOpt0", "MOST DOWNLOADED")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="SortPickRow1"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_SortPickRow1_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_SortPickRow1_0"
+      Parent="/Script/UMG.HorizontalBox'SortPickRow1'"
+      Content="/Script/UMG.SizeBox'SortOpt1Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_SortPickRow1_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortOpt1Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortOpt1Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortOpt1Size_0"
+      Parent="/Script/UMG.SizeBox'SortOpt1Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortOpt1'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortOpt1Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortOpt1"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortOpt1", "RECENTLY UPDATED")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="SortPickRow2"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_SortPickRow2_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_SortPickRow2_0"
+      Parent="/Script/UMG.HorizontalBox'SortPickRow2'"
+      Content="/Script/UMG.SizeBox'SortOpt2Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_SortPickRow2_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortOpt2Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortOpt2Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortOpt2Size_0"
+      Parent="/Script/UMG.SizeBox'SortOpt2Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortOpt2'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortOpt2Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortOpt2"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortOpt2", "NEWEST")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="SortPickRow3"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_SortPickRow3_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_SortPickRow3_0"
+      Parent="/Script/UMG.HorizontalBox'SortPickRow3'"
+      Content="/Script/UMG.SizeBox'SortOpt3Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_SortPickRow3_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortOpt3Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortOpt3Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortOpt3Size_0"
+      Parent="/Script/UMG.SizeBox'SortOpt3Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortOpt3'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortOpt3Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortOpt3"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortOpt3", "MOST LIKED")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="SortPickRow4"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_SortPickRow4_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_SortPickRow4_0"
+      Parent="/Script/UMG.HorizontalBox'SortPickRow4'"
+      Content="/Script/UMG.SizeBox'SortOpt4Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_SortPickRow4_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SortOpt4Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_SortOpt4Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_SortOpt4Size_0"
+      Parent="/Script/UMG.SizeBox'SortOpt4Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'SortOpt4'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_SortOpt4Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="SortOpt4"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "SortOpt4", "NAME")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Border Name="CatPick"
+   Begin Object Class=/Script/UMG.BorderSlot Name="BorderSlot_CatPick_0"
+   End Object
+   Begin Object Name="BorderSlot_CatPick_0"
+      Parent="/Script/UMG.Border'CatPick'"
+      Content="/Script/UMG.VerticalBox'CatPickRows'"
+   End Object
+   Slots(0)="/Script/UMG.BorderSlot'BorderSlot_CatPick_0'"
+   BrushColor=(R=0.0,G=0.03,B=0.025,A=0.97)
+   Padding=(Left=10,Top=10,Right=10,Bottom=4)
+   Visibility=Collapsed
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="CatPickRows"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_CatPickRows_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_CatPickRows_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_CatPickRows_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_CatPickRows_3"
+   End Object
+   Begin Object Name="VerticalBoxSlot_CatPickRows_0"
+      Parent="/Script/UMG.VerticalBox'CatPickRows'"
+      Content="/Script/UMG.HorizontalBox'CatPickRow0'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_CatPickRows_1"
+      Parent="/Script/UMG.VerticalBox'CatPickRows'"
+      Content="/Script/UMG.HorizontalBox'CatPickRow1'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_CatPickRows_2"
+      Parent="/Script/UMG.VerticalBox'CatPickRows'"
+      Content="/Script/UMG.HorizontalBox'CatPickRow2'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Begin Object Name="VerticalBoxSlot_CatPickRows_3"
+      Parent="/Script/UMG.VerticalBox'CatPickRows'"
+      Content="/Script/UMG.HorizontalBox'CatPickRow3'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=6)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_CatPickRows_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_CatPickRows_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_CatPickRows_2'"
+   Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_CatPickRows_3'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="CatPickRow0"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow0_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow0_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow0_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow0_0"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow0'"
+      Content="/Script/UMG.SizeBox'CatOpt0Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow0_1"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow0'"
+      Content="/Script/UMG.SizeBox'CatOpt1Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow0_2"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow0'"
+      Content="/Script/UMG.SizeBox'CatOpt2Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow0_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow0_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow0_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt0Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt0Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt0Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt0Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt0'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt0Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt0"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt0", "ALL CATEGORIES")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt1Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt1Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt1Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt1Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt1'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt1Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt1"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt1", "MUSIC")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt2Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt2Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt2Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt2Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt2'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt2Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt2"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt2", "INTERFACE")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="CatPickRow1"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow1_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow1_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow1_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow1_0"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow1'"
+      Content="/Script/UMG.SizeBox'CatOpt3Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow1_1"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow1'"
+      Content="/Script/UMG.SizeBox'CatOpt4Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow1_2"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow1'"
+      Content="/Script/UMG.SizeBox'CatOpt5Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow1_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow1_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow1_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt3Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt3Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt3Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt3Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt3'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt3Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt3"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt3", "AUDIO")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt4Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt4Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt4Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt4Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt4'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt4Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt4"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt4", "WEAPONS")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt5Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt5Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt5Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt5Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt5'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt5Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt5"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt5", "WORLD")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="CatPickRow2"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow2_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow2_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow2_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow2_0"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow2'"
+      Content="/Script/UMG.SizeBox'CatOpt6Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow2_1"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow2'"
+      Content="/Script/UMG.SizeBox'CatOpt7Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow2_2"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow2'"
+      Content="/Script/UMG.SizeBox'CatOpt8Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow2_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow2_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow2_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt6Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt6Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt6Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt6Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt6'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt6Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt6"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt6", "MISC")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt7Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt7Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt7Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt7Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt7'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt7Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt7"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt7", "PICKUPS")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt8Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt8Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt8Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt8Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt8'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt8Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt8"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt8", "MASKS")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="CatPickRow3"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow3_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow3_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_CatPickRow3_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow3_0"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow3'"
+      Content="/Script/UMG.SizeBox'CatOpt9Size'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow3_1"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow3'"
+      Content="/Script/UMG.SizeBox'CatOpt10Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="HorizontalBoxSlot_CatPickRow3_2"
+      Parent="/Script/UMG.HorizontalBox'CatPickRow3'"
+      Content="/Script/UMG.SizeBox'CatOpt11Size'"
+      Padding=(Left=8,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow3_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow3_1'"
+   Slots(2)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_CatPickRow3_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt9Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt9Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt9Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt9Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt9'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt9Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt9"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt9", "EQUIPMENT")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt10Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt10Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt10Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt10Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt10'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt10Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt10"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt10", "CHARACTERS")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="CatOpt11Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_CatOpt11Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_CatOpt11Size_0"
+      Parent="/Script/UMG.SizeBox'CatOpt11Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'CatOpt11'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_CatOpt11Size_0'"
+   WidthOverride=270.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="CatOpt11"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "CatOpt11", "LIBRARIES")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="DetailsPanel"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsPanel_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsPanel_1"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsPanel_0"
+      Parent="/Script/UMG.VerticalBox'DetailsPanel'"
+      Content="/Script/UMG.HorizontalBox'DetailsTop'"
+      Padding=(Left=0,Top=0,Right=0,Bottom=10)
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsPanel_1"
+      Parent="/Script/UMG.VerticalBox'DetailsPanel'"
+      Content="/Script/UMG.HorizontalBox'DetailsBody'"
+      Size=(SizeRule=Fill)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsPanel_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsPanel_1'"
+   Visibility=Collapsed
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="DetailsTop"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_DetailsTop_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_DetailsTop_0"
+      Parent="/Script/UMG.HorizontalBox'DetailsTop'"
+      Content="/Script/UMG.SizeBox'BackButton2Size'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_DetailsTop_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="BackButton2Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_BackButton2Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_BackButton2Size_0"
+      Parent="/Script/UMG.SizeBox'BackButton2Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'BackButton2'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_BackButton2Size_0'"
+   WidthOverride=300.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="BackButton2"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "BackButton2", "BACK TO LIST")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="DetailsBody"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_DetailsBody_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_DetailsBody_1"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_DetailsBody_0"
+      Parent="/Script/UMG.HorizontalBox'DetailsBody'"
+      Content="/Script/UMG.VerticalBox'DetailsLeft'"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_DetailsBody_1"
+      Parent="/Script/UMG.HorizontalBox'DetailsBody'"
+      Content="/Script/UMG.VerticalBox'DetailsRight'"
+      Size=(SizeRule=Fill)
+      Padding=(Left=28,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_DetailsBody_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_DetailsBody_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="DetailsLeft"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsLeft_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsLeft_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsLeft_2"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsLeft_0"
+      Parent="/Script/UMG.VerticalBox'DetailsLeft'"
+      Content="/Script/UMG.SizeBox'BigThumb'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsLeft_1"
+      Parent="/Script/UMG.VerticalBox'DetailsLeft'"
+      Content="/Script/Starbreeze.SBZUITextBlock'DepsTitle'"
+      Padding=(Left=0,Top=14,Right=0,Bottom=4)
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsLeft_2"
+      Parent="/Script/UMG.VerticalBox'DetailsLeft'"
+      Content="/Script/Starbreeze.SBZUITextBlock'DepsText'"
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsLeft_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsLeft_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsLeft_2'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="BigThumb"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_BigThumb_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_BigThumb_0"
+      Parent="/Script/UMG.SizeBox'BigThumb'"
+      Content="/Script/UMG.Overlay'BigThumbOverlay'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_BigThumb_0'"
+   WidthOverride=640.0
+   HeightOverride=360.0
+   bOverride_WidthOverride=True
+   bOverride_HeightOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="BigThumbOverlay"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_BigThumbOverlay_0"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_BigThumbOverlay_1"
+   End Object
+   Begin Object Name="OverlaySlot_BigThumbOverlay_0"
+      Parent="/Script/UMG.Overlay'BigThumbOverlay'"
+      Content="/Script/UMG.Image'BigThumbBack'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Begin Object Name="OverlaySlot_BigThumbOverlay_1"
+      Parent="/Script/UMG.Overlay'BigThumbOverlay'"
+      Content="/Script/UMG.Image'BigImage'"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+   End Object
+   Slots(0)="/Script/UMG.OverlaySlot'OverlaySlot_BigThumbOverlay_0'"
+   Slots(1)="/Script/UMG.OverlaySlot'OverlaySlot_BigThumbOverlay_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="BigThumbBack"
+   ColorAndOpacity=(R=0.03,G=0.09,B=0.07,A=1.0)
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="BigImage"
+   ColorAndOpacity=(R=1.0,G=1.0,B=1.0,A=1.0)
+   Visibility=Hidden
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="DepsTitle"
+   Text=NSLOCTEXT("ModUpdater", "DepsTitle", "REQUIRED MODS")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Small.SBZS_Small'"
+   ColorAndOpacity=(SpecifiedColor=(R=0.11,G=0.85,B=0.52,A=1.0))
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="DepsText"
+   Text=NSLOCTEXT("ModUpdater", "DepsText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="DetailsRight"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_0"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_3"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_4"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_DetailsRight_5"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_0"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/Starbreeze.SBZUITextBlock'TitleText'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_1"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/Starbreeze.SBZUITextBlock'MetaText'"
+      Padding=(Left=0,Top=4,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_2"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/Starbreeze.SBZUITextBlock'ShortText'"
+      Padding=(Left=0,Top=10,Right=0,Bottom=0)
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_3"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/UMG.HorizontalBox'ActionRow'"
+      Padding=(Left=0,Top=14,Right=0,Bottom=4)
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_4"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/Starbreeze.SBZUITextBlock'ReasonText'"
+   End Object
+   Begin Object Name="VerticalBoxSlot_DetailsRight_5"
+      Parent="/Script/UMG.VerticalBox'DetailsRight'"
+      Content="/Script/UMG.ScrollBox'DescScroll'"
+      Size=(SizeRule=Fill)
+      Padding=(Left=0,Top=12,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_0'"
+   Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_1'"
+   Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_2'"
+   Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_3'"
+   Slots(4)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_4'"
+   Slots(5)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_DetailsRight_5'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="TitleText"
+   Text=NSLOCTEXT("ModUpdater", "TitleText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Header3.SBZS_Header3'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="MetaText"
+   Text=NSLOCTEXT("ModUpdater", "MetaText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="ShortText"
+   Text=NSLOCTEXT("ModUpdater", "ShortText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body.SBZS_Body'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="ActionRow"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_ActionRow_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_ActionRow_1"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_ActionRow_0"
+      Parent="/Script/UMG.HorizontalBox'ActionRow'"
+      Content="/Script/UMG.SizeBox'ActionButtonSize'"
+      VerticalAlignment=VAlign_Center
+   End Object
+   Begin Object Name="HorizontalBoxSlot_ActionRow_1"
+      Parent="/Script/UMG.HorizontalBox'ActionRow'"
+      Content="/Script/UMG.SizeBox'PageButton2Size'"
+      VerticalAlignment=VAlign_Center
+      Padding=(Left=12,Top=0,Right=0,Bottom=0)
+   End Object
+   Slots(0)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_ActionRow_0'"
+   Slots(1)="/Script/UMG.HorizontalBoxSlot'HorizontalBoxSlot_ActionRow_1'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="ActionButtonSize"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_ActionButtonSize_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_ActionButtonSize_0"
+      Parent="/Script/UMG.SizeBox'ActionButtonSize'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'ActionButton'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_ActionButtonSize_0'"
+   WidthOverride=420.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="ActionButton"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "ActionButton", "DOWNLOAD")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="PageButton2Size"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_PageButton2Size_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_PageButton2Size_0"
+      Parent="/Script/UMG.SizeBox'PageButton2Size'"
+      Content="/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C'PageButton2'"
+   End Object
+   Slots(0)="/Script/UMG.SizeBoxSlot'SizeBoxSlot_PageButton2Size_0'"
+   WidthOverride=260.0
+   bOverride_WidthOverride=True
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Game/UI/Widgets/Menus/Buttons/WBP_UI_TextButton.WBP_UI_TextButton_C Name="PageButton2"
+   DefaultTextValue=NSLOCTEXT("ModUpdater", "PageButton2", "MOD PAGE")
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="ReasonText"
+   Text=NSLOCTEXT("ModUpdater", "ReasonText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Body_Important.SBZS_Body_Important'"
+   ColorAndOpacity=(SpecifiedColor=(R=1.0,G=0.78,B=0.2,A=1.0))
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.ScrollBox Name="DescScroll"
+   Begin Object Class=/Script/UMG.ScrollBoxSlot Name="ScrollBoxSlot_DescScroll_0"
+   End Object
+   Begin Object Name="ScrollBoxSlot_DescScroll_0"
+      Parent="/Script/UMG.ScrollBox'DescScroll'"
+      Content="/Script/Starbreeze.SBZUITextBlock'DescText'"
+   End Object
+   Slots(0)="/Script/UMG.ScrollBoxSlot'ScrollBoxSlot_DescScroll_0'"
+   bIsVariable=False
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/Starbreeze.SBZUITextBlock Name="DescText"
+   Text=NSLOCTEXT("ModUpdater", "DescText", "")
+   Style="/Script/Starbreeze.SBZTextStyle'/Game/DLCs/00080-DLC0004/UI/Core/Styles/Fonts/Base/SBZS_Description.SBZS_Description'"
+   AutoWrapText=True
+   bIsVariable=True
+   bExpandedInDesigner=True
+End Object
