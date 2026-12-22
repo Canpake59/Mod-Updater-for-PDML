@@ -1354,6 +1354,34 @@ def row_graph():
     g.set_text(g.get("NoteText", OBJ(TEXTBLOCK)), g.to_text(item("UpdateNote")))
     g.set("Folder", STRING, item("ModFolder"))
     g.set("Url", STRING, item("ModPageUrl"))
+    # Changelog: a row with an update opens on a click anywhere but its buttons (RowHit). LogState: -1 no update (the
+    # row does not open), 0 not loaded yet, 1 ready, 2 failed (opening it again retries).
+    g.set("LogState", INT, item("ChangelogState", INT))
+    can_open = lambda: g.m("GreaterEqual_IntInt", g.get("LogState", INT), 0)
+    pick = lambda a, b, cond: g.call(MATH, "SelectString", ins=[("A", STRING), ("B", STRING), ("bPickA", BOOL)],
+                                     outs=[("ReturnValue", STRING)], pure=True,
+                                     defaults={k: v for k, v in (("A", a), ("B", b)) if v is not None})
+    bo = g.branch(can_open())
+    g.set_vis(g.get("RowHit", OBJ(BUTTON)), "Visible")
+    hint = pick("- Hide changelog", "+ Show changelog", None)
+    g.link(g.get("Expanded", BOOL), hint["bPickA"])
+    g.set_text(g.get("LogHint", OBJ(TEXTBLOCK)), g.to_text(hint["ReturnValue"]))
+    opens = g.set_vis(g.get("LogHint", OBJ(TEXTBLOCK)), "HitTestInvisible")
+    g.last = None
+    nh = g.set_vis(g.get("RowHit", OBJ(BUTTON)), "Collapsed")
+    g.link(bo["else"], nh["execute"])
+    closed = g.set_vis(g.get("LogHint", OBJ(TEXTBLOCK)), "Collapsed")
+    g.join(opens["then"], closed["then"])
+    bx = g.branch(g.m("BooleanAND", can_open(), g.get("Expanded", BOOL), ty=BOOL))
+    log = pick("Loading changelog...", None, None)
+    g.link(item("Changelog"), log["B"])
+    g.link(g.m("EqualEqual_IntInt", g.get("LogState", INT), 0), log["bPickA"])
+    g.set_text(g.get("ChangelogText", OBJ(TEXTBLOCK)), g.to_text(log["ReturnValue"]))
+    shown = g.set_vis(g.get("ChangelogBox", OBJ(WIDGET)), "HitTestInvisible")
+    g.last = None
+    hidden = g.set_vis(g.get("ChangelogBox", OBJ(WIDGET)), "Collapsed")
+    g.link(bx["else"], hidden["execute"])
+    g.join(shown["then"], hidden["then"])
     ignored = lambda: g.m("EqualEqual_IntInt", g.get("Status", INT), 6)
     # Status 7: turned off after a crash. The second button then reads TURN ON (action 5) and UPDATE is hidden.
     turned_off = lambda: g.m("EqualEqual_IntInt", g.get("Status", INT), 7)
@@ -1415,6 +1443,13 @@ def row_graph():
     g.link(si["ReturnValue"], si2["B"])
     g.link(turned_off(), si2["bPickA"])
     send(si2["ReturnValue"])
+    g.section()
+    g.bound_event("RowHit", "WBP_ModUpdateRow", "button")
+    g.set("Expanded", BOOL, g.not_(g.get("Expanded", BOOL)))
+    ask = g.branch(g.m("BooleanAND", g.get("Expanded", BOOL), g.m("NotEqual_IntInt", g.get("LogState", INT), 1), ty=BOOL))
+    send(6)
+    g.join(g.last["then"], ask["else"])
+    g.call(None, "Refresh")  # open or close right away
     g.section()
     g.bound_event("PageButton", "WBP_ModUpdateRow", "menu")
     lu = g.call(SYS, "LaunchURL", ins=[("URL", STRING)])
@@ -1595,19 +1630,35 @@ def layout_text(root, root_slot=()):
 
 
 def row_layout():
-    """One mod as a PDML-style card: green header strip with the name, body with status and the game's buttons."""
+    """One mod as a PDML-style card: green header strip with the name, body with status and the game's buttons, and
+    the changelog below them when the row is open. RowHit lies behind the card and takes the clicks that miss the
+    buttons, so everything over it except the buttons lets the mouse through."""
+    through, inert = "Visibility=SelfHitTestInvisible", "Visibility=HitTestInvisible"
     bslot = ["VerticalAlignment=VAlign_Center", pad(12, 0, 0, 0)]
-    info = W("VerticalBox", "InfoBox", [], ["Size=(SizeRule=Fill)", "VerticalAlignment=VAlign_Center"], [
-        stext("StatusLine", "1.0 -> 1.1 - Update available", "SBZS_Body", color=GREEN),
+    fill = ["HorizontalAlignment=HAlign_Fill", "VerticalAlignment=VAlign_Fill"]
+    info = W("VerticalBox", "InfoBox", [inert], ["Size=(SizeRule=Fill)", "VerticalAlignment=VAlign_Center"], [
+        stext("StatusLine", "1.0 -> 1.1 - Update available", "SBZS_Body", color=GREEN, wrap=True),
         stext("NoteText", "", "SBZS_Description", wrap=True, slot=[pad(0, 4, 0, 0)]),
+        stext("LogHint", "+ Show changelog", "SBZS_Description", slot=[pad(0, 4, 0, 0)]),
     ])
-    body = W("HorizontalBox", "RowBox", [], [], [
-        info, game_button("UpdateButton", "UPDATE", bslot), game_button("IgnoreButton", "IGNORE", bslot),
-        game_button("PageButton", "MOD PAGE", bslot)])
-    return W("VerticalBox", "Card", [], [], [
-        border("HeaderStrip", STRIP, pad(16, 6, 16, 6), [], [stext("NameText", "://Mod name", "SBZS_Header3")]),
-        border("CardBody", CARD, pad(16, 12, 16, 12), [], [body]),
-        W("Spacer", "CardGap", ["Size=(X=1.0,Y=12.0)"]),
+    # Fixed widths: at their own ~445 units the three buttons covered the end of the status line.
+    body = W("HorizontalBox", "RowBox", [through], [], [
+        info, sized(game_button("UpdateButton", "UPDATE"), 240, bslot),
+        sized(game_button("IgnoreButton", "IGNORE"), 240, bslot),
+        sized(game_button("PageButton", "MOD PAGE"), 240, bslot)])
+    # No scroll box of its own: a long changelog makes the row taller and the list scrolls, wheel included.
+    changelog = W("Border", "ChangelogBox", ["BrushColor=(R=0.0,G=0.015,B=0.012,A=0.9)", pad(16, 12, 16, 12),
+                                             "Visibility=Collapsed"], [pad(0, 12, 0, 0)],
+                  [stext("ChangelogText", "", "SBZS_Description", wrap=True)], var=True)
+    header = border("HeaderStrip", STRIP, pad(16, 6, 16, 6), [], [stext("NameText", "://Mod name", "SBZS_Header3")])
+    header.props.append(inert)
+    card = border("CardBody", CARD, pad(16, 12, 16, 12), [], [W("VerticalBox", "BodyBox", [through], [], [body, changelog])])
+    card.props.append(through)
+    hit = W("Button", "RowHit", [framed_button_style(), "IsFocusable=False", "Visibility=Collapsed"], fill, var=True)
+    return W("VerticalBox", "Card", [through], [], [
+        W("Overlay", "CardStack", [through], [], [
+            hit, W("VerticalBox", "CardBox", [through], fill + [pad(2, 2, 2, 2)], [header, card])]),
+        W("Spacer", "CardGap", ["Size=(X=1.0,Y=12.0)", inert]),
     ])
 
 
@@ -1623,9 +1674,8 @@ def corner_brackets(margin=40, length=44, thick=3):
     return out
 
 
-def back_button():
-    # The game's button only highlights its text; BackHit covers the Esc key and the text, outlined on hover like the
-    # main menu's MENU button. The game button inside still answers Esc (its action input) but not the mouse.
+def framed_button_style():
+    """A button that draws nothing until hovered or pressed, then a white frame like the main menu's MENU button."""
     clear = "TintColor=(SpecifiedColor=(R=0.0,G=0.0,B=0.0,A=0.0))"
     # Hover: a dark box with a 2-unit white frame, like the game's MENU button. The frame takes the fill's opacity
     # (a clear fill hid it), so the fill is opaque; pressed tints it green. (DrawAs=Border without an image draws
@@ -1633,10 +1683,15 @@ def back_button():
     box = lambda rgb: (f"DrawAs=RoundedBox,TintColor=(SpecifiedColor=(R={rgb[0]},G={rgb[1]},B={rgb[2]},A=1.0)),"
                        "OutlineSettings=(Width=2.0,Color=(SpecifiedColor=(R=1.0,G=1.0,B=1.0,A=1.0)),"
                        "RoundingType=FixedRadius)")
-    back_style = (f"WidgetStyle=(Normal=(DrawAs=NoDrawType,{clear}),Hovered=({box((0.01, 0.03, 0.025))}),"
-                  f"Pressed=({box((0.04, 0.22, 0.14))}),"
-                  "NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))")
-    return W("Button", "BackHit", [back_style], canvas(110, -56, 0, 0, (0, 1, 0, 1), (0, 1), auto=True), [
+    return (f"WidgetStyle=(Normal=(DrawAs=NoDrawType,{clear}),Hovered=({box((0.01, 0.03, 0.025))}),"
+            f"Pressed=({box((0.04, 0.22, 0.14))}),"
+            "NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),PressedPadding=(Left=0,Top=0,Right=0,Bottom=0))")
+
+
+def back_button():
+    # The game's button only highlights its text; BackHit covers the Esc key and the text, outlined on hover like the
+    # main menu's MENU button. The game button inside still answers Esc (its action input) but not the mouse.
+    return W("Button", "BackHit", [framed_button_style()], canvas(110, -56, 0, 0, (0, 1, 0, 1), (0, 1), auto=True), [
         W(GAME_ACTIONBUTTON, "BackButton", [f"ButtonText={loc('Back', 'BACK')}", 'ActionInput="UI_Cancel"',
                                             "Visibility=HitTestInvisible"], [pad(10, 6, 14, 6)], var=True)], var=True)
 

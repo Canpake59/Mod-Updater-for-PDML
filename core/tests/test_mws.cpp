@@ -108,6 +108,14 @@ TEST_CASE("garbage_json_is_nullopt") {
     CHECK_FALSE(mu::ParseModVersion("nope").has_value());
 }
 
+TEST_CASE("parses_mod_changelog") {
+    CHECK(mu::ParseModChangelog(ReadData("mod_47754.json")) == "2.0\nue5 fix\n1.1\nminor fixes\n1.0\nuploaded");
+    CHECK(mu::ParseModChangelog(R"({"id":1,"changelog":null})") == "");  // the author wrote none
+    CHECK(mu::ParseModChangelog(R"({"id":1})") == "");
+    CHECK_FALSE(mu::ParseModChangelog("<html>"));
+    CHECK_FALSE(mu::ParseModChangelog("[]"));
+}
+
 TEST_CASE("url_allowlist") {
     CHECK(mu::IsAllowedDownloadUrl("https://storage.modworkshop.net/mods/files/a.zip?filename=A.zip", ""));
     CHECK_FALSE(mu::IsAllowedDownloadUrl("https://evil.com/a.zip", ""));

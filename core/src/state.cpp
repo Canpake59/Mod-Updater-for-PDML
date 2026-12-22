@@ -20,6 +20,17 @@ std::string StatusText(const ModEntry& m) {
     return installed;
 }
 
+bool HasUpdate(const ModEntry& m) {
+    switch (m.status) {
+        case ModStatus::UpdateAvailable:
+        case ModStatus::Downloading:
+        case ModStatus::Downloaded:
+        case ModStatus::Ignored: return true;
+        case ModStatus::Error: return !m.latestVersion.empty();
+        default: return false;
+    }
+}
+
 GvasDoc ToGvas(const StateDoc& state, const GvasHeader& header, std::string_view saveClass) {
     GvasDoc d;
     d.header = header;
@@ -29,7 +40,7 @@ GvasDoc ToGvas(const StateDoc& state, const GvasHeader& header, std::string_view
         for (const auto& m : state.mods) v.push_back(m.*field);
         return v;
     };
-    std::vector<int32_t> status;
+    std::vector<int32_t> status, changelogState;
     std::vector<double> progress;
     std::vector<std::string> statusText;
     int32_t updates = 0, downloaded = 0;
@@ -37,6 +48,7 @@ GvasDoc ToGvas(const StateDoc& state, const GvasHeader& header, std::string_view
         status.push_back(static_cast<int32_t>(m.status));
         progress.push_back(static_cast<double>(m.progress));
         statusText.push_back(StatusText(m));
+        changelogState.push_back(HasUpdate(m) ? static_cast<int32_t>(m.changelogState) : -1);
         updates += m.status == ModStatus::UpdateAvailable;
         downloaded += m.status == ModStatus::Downloaded;
     }
@@ -58,6 +70,8 @@ GvasDoc ToGvas(const StateDoc& state, const GvasHeader& header, std::string_view
                {"Progress", progress},
                {"ErrorText", column(&ModEntry::errorText)},
                {"StatusText", statusText},
+               {"Changelog", column(&ModEntry::changelog)},
+               {"ChangelogState", changelogState},
                {"UpdateCount", updates},
                {"Summary", summary},
                {"Banner", banner},
@@ -72,7 +86,7 @@ std::optional<RequestDoc> FromGvas(const GvasDoc& doc) {
     if (!id || !action) return std::nullopt;
     auto pid = std::get_if<int32_t>(id);
     auto pact = std::get_if<int32_t>(action);
-    if (!pid || !pact || !((*pact >= 1 && *pact <= 5) || (*pact >= 10 && *pact <= 13))) return std::nullopt;
+    if (!pid || !pact || !((*pact >= 1 && *pact <= 6) || (*pact >= 10 && *pact <= 13))) return std::nullopt;
     const auto act = static_cast<RequestAction>(*pact);
     // The engine leaves default values out of a save (empty arrays and strings, 0): a missing property is its default.
     auto intOr = [&](const char* name, int32_t fallback) -> std::optional<int32_t> {

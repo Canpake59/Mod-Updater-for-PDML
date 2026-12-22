@@ -251,6 +251,7 @@ void Agent::Handle(const RequestDoc& request) {
         if (!m) { log_("Unknown mod in request: " + folder); continue; }
         switch (req.action) {
             case RequestAction::Update: Update(*m); break;
+            case RequestAction::Changelog: LoadChangelog(*m); break;
             case RequestAction::Ignore:
                 if (m->latestVersion.empty()) break;
                 ignore_.folderToVersion[m->folder] = m->latestVersion;
@@ -276,7 +277,8 @@ void Agent::Handle(const RequestDoc& request) {
             default: break;
         }
     }
-    if (req.action != RequestAction::Update) ignore_.Save(paths_.dataDir / "ignore.json");
+    if (req.action != RequestAction::Update && req.action != RequestAction::Changelog)
+        ignore_.Save(paths_.dataDir / "ignore.json");
     WriteState();
 }
 
@@ -323,6 +325,35 @@ void Agent::Update(ModEntry& m) {
     m.progress = 1.f;
     log_(m.folder + ": staged " + m.latestVersion + ", installs at next launch");
 }
+
+void Agent::LoadChangelog(ModEntry& m) {
+    if (!HasUpdate(m) || m.changelogState == ChangelogState::Ready) return;
+    auto settle = [&](ChangelogState s, std::string text) {
+        m.changelogState = s;
+        m.changelog = std::move(text);
+    };
+    auto fail = [&](const std::string& why) {
+        log_(m.folder + ": no changelog: " + why);
+        settle(ChangelogState::Failed, why + ". Close the changelog and open it again to retry.");
+    };
+    const ModInfo* info = nullptr;
+    for (const auto& i : mods_)
+        if (i.folder == m.folder) info = &i;
+    if (!info || !info->mwsId) return fail("This mod has no ModWorkshop page");
+    settle(ChangelogState::NotLoaded, {});
+    WriteState();  // a retry shows as loading again
+    const std::string url = cfg_.apiBase + "/mods/" + std::to_string(*info->mwsId);
+    const auto r = shared_ ? ApiGet(http_, *shared_, url) : http_.Get(url);
+    if (r.status != 200)
+        return fail(r.status == 0 ? kOfflineText : r.status == 429 ? kBusyText
+                                                 : "ModWorkshop error (HTTP " + std::to_string(r.status) + ")");
+    const auto changelog = ParseModChangelog(r.body);
+    if (!changelog) return fail("ModWorkshop sent an unexpected answer");
+    std::string text = DescToPlainText(ChangelogForUpdate(*changelog, m.installedVersion, m.latestVersion));
+    if (text.empty()) text = "The author hasn't written a changelog for this mod.";
+    settle(ChangelogState::Ready, std::move(text));
+}
+
 void Agent::CompareContents(ModEntry& m) {
     // Bounded (listed size and actual bytes) so a launch never pulls a huge file just to compare.
     // Uploads already found to differ, valid while the installed folder is unchanged (a by-hand update changes

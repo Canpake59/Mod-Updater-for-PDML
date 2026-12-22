@@ -49,6 +49,12 @@ std::optional<std::string> ParseModVersion(std::string_view text) {
     return Str(j, "version");
 }
 
+std::optional<std::string> ParseModChangelog(std::string_view text) {
+    auto j = json::parse(text, nullptr, false);
+    if (j.is_discarded() || !j.is_object()) return std::nullopt;
+    return Str(j, "changelog");
+}
+
 Selection SelectFile(const std::vector<MwsFile>& files, const ModInfo& mod) {
     Selection s;
     // Legacy PAK uploads (label "PAK" or a bare .pak) are for the old ~mods install, never a PDML mod folder.

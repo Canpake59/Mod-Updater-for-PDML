@@ -51,6 +51,8 @@ private:
     void PollRequests();
     void Handle(const RequestDoc& req);
     void Update(ModEntry& m);
+    // Fetches the changelog from the mod's page for its row in the menu, unless it is already there.
+    void LoadChangelog(ModEntry& m);
     // For a mod whose page lists no version: compares the newest upload with the installed files (once per
     // upload) and settles m as up to date or as an update.
     void CompareContents(ModEntry& m);

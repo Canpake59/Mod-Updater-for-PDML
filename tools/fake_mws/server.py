@@ -1,7 +1,7 @@
 """Fake ModWorkshop API for testing the updater offline.
 
 Serves, from tools/fake_mws/data/mods.json:
-  GET /mods/{id}          -> {"id", "name", "version"}
+  GET /mods/{id}          -> {"id", "name", "version", "changelog"}
   GET /mods/{id}/files    -> {"data": [ {id, name, version, desc, type, created_at, download_url, size} ]}
   GET /files/{name}       -> the zip at tools/fake_mws/data/files/{name}
 Unknown mods return 404. Modes (set with --mode): normal, corrupt (zips are garbage), down (every request 500).
@@ -49,7 +49,8 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) >= 2 and parts[0] == "mods" and parts[1] in mods:
             m = mods[parts[1]]
             if len(parts) == 2:
-                return self.send(200, json.dumps({"id": int(parts[1]), "name": m["name"], "version": m["version"]}))
+                return self.send(200, json.dumps({"id": int(parts[1]), "name": m["name"], "version": m["version"],
+                                                  "changelog": m.get("changelog", "")}))
             if len(parts) == 3 and parts[2] == "files":
                 files = []
                 for i, f in enumerate(m["files"]):

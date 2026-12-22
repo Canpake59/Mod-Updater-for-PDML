@@ -48,6 +48,10 @@ std::string ListUrl(std::string_view apiBase, std::string_view query, int sort, 
 // as their text, code and spoiler fences dropped with their content kept, at most maxChars bytes (cut on a UTF-8
 // boundary) followed by "… (more on the mod page)".
 std::string DescToPlainText(std::string_view markdown, size_t maxChars = 4000);
+// The part of a changelog (as the author wrote it) that an update brings: the sections of the versions newer than
+// installed, up to and including latest, in the author's order. When installed says no version ("", "upload <date>")
+// only latest's section. The whole changelog when it has no version headings or none of them fits.
+std::string ChangelogForUpdate(std::string_view changelog, std::string_view installed, std::string_view latest);
 // 410 -> "410", 12915 -> "12.9k", 1250000 -> "1.3M".
 std::string FormatCount(int64_t n);
 // A mod name short enough for a browse tile: at most 40 characters; a longer one is cut to 39, back to the last

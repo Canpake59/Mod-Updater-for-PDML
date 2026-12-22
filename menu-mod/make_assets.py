@@ -63,7 +63,8 @@ add_vars(state, [("SessionId", T("string")), ("CheckComplete", T("bool")), ("Mod
                  ("DisplayName", ARR(T("string"))), ("InstalledVersion", ARR(T("string"))),
                  ("LatestVersion", ARR(T("string"))), ("UpdateNote", ARR(T("string"))),
                  ("ModPageUrl", ARR(T("string"))), ("Status", ARR(T("int"))), ("Progress", ARR(T("real"))),
-                 ("ErrorText", ARR(T("string"))), ("StatusText", ARR(T("string"))), ("UpdateCount", T("int")),
+                 ("ErrorText", ARR(T("string"))), ("StatusText", ARR(T("string"))),
+                 ("Changelog", ARR(T("string"))), ("ChangelogState", ARR(T("int"))), ("UpdateCount", T("int")),
                  ("Summary", T("string")), ("Banner", T("string")), ("LastRequestId", T("int"))])
 add_vars(request, [("RequestId", T("int")), ("Action", T("int")), ("ModFolders", ARR(T("string"))),
                    ("Query", T("string")), ("Sort", T("int")), ("Page", T("int")), ("ModId", T("int")),
@@ -113,7 +114,9 @@ add_vars(screen, [("Owner", ref(actor)), ("Rows", ARR(ref(row))), ("Tiles", ARR(
 add_vars(tile, [("Index", T("int")), ("Owner", ref(actor)), ("ModId", T("int")), ("ThumbShown", T("string"))],
          expose=["Index", "Owner"])
 add_vars(row, [("Index", T("int")), ("Owner", ref(actor)), ("Folder", T("string")), ("Url", T("string")),
-               ("Status", T("int"))], expose=["Index", "Owner"])
+               ("Status", T("int")),
+               # the changelog under the row (gen.py row_graph)
+               ("Expanded", T("bool")), ("LogState", T("int"))], expose=["Index", "Owner"])
 add_vars(toast, [("Message", T("string"))], expose=["Message"])
 for bp in (actor, screen, row, toast, tile):
     lib.compile_blueprint(bp)

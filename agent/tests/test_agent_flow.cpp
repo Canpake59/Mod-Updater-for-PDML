@@ -469,3 +469,76 @@ TEST_CASE("agent_lists_turned_off_mods_and_turns_them_on") {
     text = std::get<std::vector<std::string>>(*e.State().Find("StatusText"));
     CHECK(text[i].find("Restart PAYDAY 3") != std::string::npos);
 }
+
+namespace {
+std::string Changelog(const Env& e) { return Strings(e, "Changelog").at(0); }
+int32_t ChangelogState(const Env& e) { return std::get<std::vector<int32_t>>(*e.State().Find("ChangelogState")).at(0); }
+}  // namespace
+
+TEST_CASE("agent_loads_a_changelog_when_asked") {
+    Env e("mu_agent23");
+    e.http.responses["https://api.test/mods/1"] = {
+        200, R"({"id":1,"changelog":"# 1.1\n\n- **Fixed** [the door](https://x.test)\n\n# 1.0\n\nFirst"})"};
+    auto agent = e.Make();
+    agent.RunCheck();
+    CHECK(ChangelogState(e) == 0);  // not fetched until the player opens it
+    CHECK(Changelog(e).empty());
+    e.Request(1, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(ChangelogState(e) == 1);
+    CHECK(Changelog(e) == "1.1\n\n\u2022 Fixed the door");  // not 1.0, which is installed
+    CHECK(e.Status() == std::vector<int32_t>{1});  // still just an available update
+    CHECK(e.http.downloadCalls == 0);
+}
+
+TEST_CASE("agent_says_when_there_is_no_changelog") {
+    Env e("mu_agent24");
+    e.http.responses["https://api.test/mods/1"] = {200, R"({"id":1,"changelog":"  \n"})"};
+    auto agent = e.Make();
+    agent.RunCheck();
+    e.Request(1, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(ChangelogState(e) == 1);
+    CHECK(Changelog(e) == "The author hasn't written a changelog for this mod.");
+}
+
+TEST_CASE("agent_changelog_failure_can_be_retried") {
+    Env e("mu_agent25");
+    e.http.responses["https://api.test/mods/1"] = {0, ""};
+    auto agent = e.Make();
+    agent.RunCheck();
+    e.Request(1, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(ChangelogState(e) == 2);
+    CHECK(Changelog(e).find("Can't reach ModWorkshop") != std::string::npos);
+    CHECK(e.Status() == std::vector<int32_t>{1});  // the update itself can still be installed
+
+    int32_t during = -5;
+    e.http.onGet = [&](const std::string&) { during = ChangelogState(e); };
+    e.http.responses["https://api.test/mods/1"] = {200, R"({"id":1,"changelog":"Fixed"})"};
+    e.Request(2, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(during == 0);  // back to loading while it tries again
+    CHECK(ChangelogState(e) == 1);
+    CHECK(Changelog(e) == "Fixed");
+
+    int calls = 0;
+    e.http.onGet = [&](const std::string&) { ++calls; };
+    e.Request(3, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(calls == 0);  // already loaded
+}
+
+TEST_CASE("agent_ignores_a_changelog_request_for_a_mod_without_an_update") {
+    Env e("mu_agent26");
+    e.http.responses["https://api.test/mods/1/files"].body =
+        R"({"data":[{"id":5,"name":"A","version":"1.0","type":"zip","created_at":"x","download_url":"https://storage.modworkshop.net/a.zip","size":10}]})";
+    auto agent = e.Make();
+    agent.RunCheck();
+    int calls = 0;
+    e.http.onGet = [&](const std::string&) { ++calls; };
+    e.Request(1, 6, {"A"});
+    CHECK(agent.ProcessRequests());
+    CHECK(calls == 0);
+    CHECK(ChangelogState(e) == -1);
+}

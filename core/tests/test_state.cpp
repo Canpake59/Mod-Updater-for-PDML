@@ -82,6 +82,47 @@ TEST_CASE("state_has_display_fields_for_the_menu") {
     CHECK(text[2] == "1 \xE2\x86\x92 2  \xC2\xB7  Downloaded. Restart PAYDAY 3 to apply");
 }
 
+TEST_CASE("changelog_is_offered_only_for_mods_with_an_update") {
+    mu::StateDoc s;
+    auto add = [&](mu::ModStatus st, const char* latest) {
+        mu::ModEntry m;
+        m.folder = "M" + std::to_string(s.mods.size());
+        m.status = st;
+        m.latestVersion = latest;
+        s.mods.push_back(m);
+    };
+    add(mu::ModStatus::UpdateAvailable, "1.1");
+    add(mu::ModStatus::UpToDate, "1.0");
+    add(mu::ModStatus::Downloading, "1.1");
+    add(mu::ModStatus::Downloaded, "1.1");
+    add(mu::ModStatus::Ignored, "1.1");
+    add(mu::ModStatus::CannotAutoUpdate, "1.1");
+    add(mu::ModStatus::TurnedOff, "");
+    add(mu::ModStatus::Error, "1.1");  // the download failed: the update is still there
+    add(mu::ModStatus::Error, "");     // the check failed: nothing known
+    s.mods[0].changelog = "Fixed things";
+    s.mods[0].changelogState = mu::ChangelogState::Ready;
+    s.mods[2].changelogState = mu::ChangelogState::Failed;
+    auto d = mu::ToGvas(s, mu::GameSaveHeader(), mu::kStateClass);
+    CHECK(std::get<std::vector<int32_t>>(*d.Find("ChangelogState")) ==
+          std::vector<int32_t>{1, -1, 2, 0, 0, -1, -1, 0, -1});
+    auto text = std::get<std::vector<std::string>>(*d.Find("Changelog"));
+    REQUIRE(text.size() == s.mods.size());
+    CHECK(text[0] == "Fixed things");
+    CHECK(text[1].empty());
+}
+
+TEST_CASE("changelog_request_needs_a_mod") {
+    mu::GvasDoc d;
+    d.props = {{"RequestId", 3}, {"Action", 6}, {"ModFolders", std::vector<std::string>{"A"}}};
+    auto r = mu::FromGvas(d);
+    REQUIRE(r);
+    CHECK(r->action == mu::RequestAction::Changelog);
+    CHECK(r->modFolders == std::vector<std::string>{"A"});
+    d.props = {{"RequestId", 3}, {"Action", 6}};
+    CHECK_FALSE(mu::FromGvas(d));
+}
+
 TEST_CASE("status_text_variants") {
     mu::ModEntry m;
     m.installedVersion = "1"; m.latestVersion = "2";

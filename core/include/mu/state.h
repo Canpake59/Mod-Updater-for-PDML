@@ -13,6 +13,9 @@ enum class ModStatus : int32_t {
     TurnedOn = 8    // moved back this session; loads at the next launch
 };
 
+// NotLoaded also means "loading": the menu asks (RequestAction::Changelog) when the player opens it.
+enum class ChangelogState : int32_t { NotLoaded = 0, Ready = 1, Failed = 2 };
+
 struct ModEntry {
     std::string folder, displayName, installedVersion, latestVersion, updateNote, modPageUrl, errorText;
     ModStatus status = ModStatus::UpToDate;
@@ -22,7 +25,11 @@ struct ModEntry {
     // "upload <date> <time>" label) with the installed files.
     bool needsContentCheck = false;
     int64_t fileSize = 0;
+    std::string changelog;  // plain text for the menu; the reason when Failed
+    ChangelogState changelogState = ChangelogState::NotLoaded;
 };
+// True when the mod's page has an update to read about: available, on its way, ignored, or its download failed.
+bool HasUpdate(const ModEntry& m);
 
 struct StateDoc {
     std::string sessionId;
@@ -32,7 +39,7 @@ struct StateDoc {
 };
 
 enum class RequestAction : int32_t {
-    Update = 1, Ignore = 2, Unignore = 3, Ping = 4, TurnOn = 5,
+    Update = 1, Ignore = 2, Unignore = 3, Ping = 4, TurnOn = 5, Changelog = 6,
     Browse = 10, Details = 11, Download = 12, Link = 13  // the in-game browser (browse_state.h)
 };
 struct RequestDoc {
@@ -51,7 +58,8 @@ inline constexpr const char* kRequestSlot = "ModUpdater_Request";
 inline constexpr const char* kStateClass = "/ModUpdater/SaveGame_ModUpdater_State.SaveGame_ModUpdater_State_C";
 
 // State as the menu mod's SaveGame_ModUpdater_State: one parallel array per field, Progress as doubles,
-// plus display fields (StatusText, UpdateCount, Summary, Banner) and LastRequestId.
+// plus display fields (StatusText, UpdateCount, Summary, Banner) and LastRequestId. ChangelogState is -1 for a mod
+// without an update (its row does not open).
 GvasDoc ToGvas(const StateDoc& state, const GvasHeader& header, std::string_view saveClass);
 // One line for the menu, e.g. "1.0 → 1.1  ·  Update available".
 std::string StatusText(const ModEntry& m);

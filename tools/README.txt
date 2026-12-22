@@ -29,6 +29,10 @@ page (https://modworkshop.net/mod/<id>) and the page's latest file is a zip of t
 Other mods are listed as "Can't update automatically". Ignore hides an update until you
 Unignore it.
 
+To read what changed, click a mod that has an update anywhere but its buttons: what its ModWorkshop
+changelog says about the versions newer than yours opens below it. Click again to close it. When the
+updater can't tell the versions in a changelog apart, it shows all of it.
+
 If a mod has a ModWorkshop page but its .uplugin has no ModPageURL, add the link yourself in
 PAYDAY3\Mods\ModUpdater\ModLinks.txt (create it with Notepad if it isn't there), one line per mod:
   Moolah = https://modworkshop.net/mod/47754

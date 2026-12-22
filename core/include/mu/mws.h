@@ -19,6 +19,8 @@ struct MwsFile {
 std::optional<std::vector<MwsFile>> ParseFilesResponse(std::string_view json);
 // Parses GET /mods/{id} and returns its "version".
 std::optional<std::string> ParseModVersion(std::string_view json);
+// Parses GET /mods/{id} and returns its "changelog" (markdown, as the author wrote it); "" when there is none.
+std::optional<std::string> ParseModChangelog(std::string_view json);
 
 // Names an upload by when it was last changed, "upload 2026-11-16 06:34", for files without a version.
 // Empty when updated_at does not say.

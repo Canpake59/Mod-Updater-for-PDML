@@ -1,4 +1,5 @@
 #include <mu/browse.h>
+#include <mu/version.h>
 
 #include "json_util.h"
 
@@ -229,6 +230,174 @@ std::string Inline(std::string_view in) {
 }
 }  // namespace
 
+namespace {
+bool IsDigit(char c) { return c >= '0' && c <= '9'; }
+
+// Reads "1", "1.2", "1.2.0"... at the start of s; "" when s starts with none or it looks like a date (a part of 4
+// digits or more).
+std::string_view NumberAt(std::string_view s) {
+    size_t n = 0, part = 0;
+    while (n < s.size()) {
+        if (IsDigit(s[n])) {
+            if (++part > 3) return {};
+            ++n;
+        } else if (s[n] == '.' && part && n + 1 < s.size() && IsDigit(s[n + 1])) {
+            part = 0;
+            ++n;
+        } else {
+            break;
+        }
+    }
+    return s.substr(0, n);
+}
+
+// "1.1 -> 1.2" is about 1.2.
+std::string_view AfterArrow(std::string_view number, std::string_view rest) {
+    rest = Trim(rest);
+    for (const char* arrow : {"->", "=>", "\u2192"}) {
+        if (!StartsWith(rest, arrow)) continue;
+        rest = Trim(rest.substr(std::string_view(arrow).size()));
+        if (StartsWith(rest, "v")) rest.remove_prefix(1);
+        const auto to = NumberAt(rest);
+        if (!to.empty()) return to;
+    }
+    return number;
+}
+
+struct VersionHeading {
+    std::string version;  // empty: not the heading of a version
+    size_t level = 0;     // of a markdown heading (number of #), else 0
+};
+
+// Authors write versions as "# v1.2: ...", "## [1.2.0] - date", "**1.2** - ...", "1.2 -", "Version 1.2:", a spoiler
+// "!!!My mod 1.2" and so on. A list item or a sentence that mentions a version is not a heading.
+VersionHeading ParseHeading(std::string_view line) {
+    VersionHeading h;
+    line = Trim(line);
+    if (line.size() > 1 && (line[0] == '-' || line[0] == '*' || line[0] == '+') && line[1] == ' ') return h;
+    bool marked = false;
+    if (StartsWith(line, "!!!")) {
+        marked = true;
+        line = Trim(line.substr(3));
+    }
+    const size_t hashes = std::min(line.find_first_not_of('#'), line.size());
+    if (hashes && hashes < line.size() && line[hashes] == ' ') {
+        marked = true;
+        h.level = hashes;
+        line = Trim(line.substr(hashes));
+    }
+    if (line.size() > 4 && StartsWith(line, "**") && line.ends_with("**")) marked = true;
+
+    std::string plain = Inline(line);
+    std::string lower;
+    for (char c : plain) lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    const std::string_view text = Trim(lower);
+
+    // The version comes first, perhaps after "v", "Version" or "Update", and is the whole line or followed by a
+    // separator.
+    std::string_view s = text;
+    if (StartsWith(s, "[") || StartsWith(s, "(")) s.remove_prefix(1);
+    bool named = false;
+    for (bool more = true; more;) {
+        more = false;
+        for (const char* word : {"version", "update", "release", "patch", "hotfix", "ver.", "ver", "v"}) {
+            if (!StartsWith(s, word)) continue;
+            s = Trim(s.substr(std::string_view(word).size()));
+            named = more = true;
+            break;
+        }
+    }
+    const auto first = NumberAt(s);
+    if (!first.empty() && (named || first.find('.') != std::string_view::npos)) {
+        std::string_view rest = s.substr(first.size());
+        if (StartsWith(rest, "]") || StartsWith(rest, ")")) rest.remove_prefix(1);
+        rest = Trim(rest);
+        bool separated = rest.empty();
+        for (const char* sep : {":", "-", "\u2013", "\u2014", "(", "[", "|", "=>", "\u2192"})
+            separated = separated || StartsWith(rest, sep);
+        if (separated) {
+            h.version = AfterArrow(first, rest);
+            return h;
+        }
+    }
+    if (!marked) return h;
+
+    // A marked line may name the mod first: "Early Access v0.1.7". "Updated for game version 3.12" names no version
+    // of the mod.
+    std::string word;
+    for (size_t i = 0; i < text.size();) {
+        const char c = text[i];
+        if (IsDigit(c)) {
+            const auto number = NumberAt(text.substr(i));
+            const bool joined = !word.empty() && word != "v";  // "UE5.5"
+            if (!number.empty() && !joined && (word == "v" || number.find('.') != std::string_view::npos)) {
+                h.version = AfterArrow(number, text.substr(i + number.size()));
+                return h;
+            }
+            while (i < text.size() && (IsDigit(text[i]) || text[i] == '.')) ++i;
+            word = "#";  // whatever follows directly is joined to this number
+            continue;
+        }
+        if (std::isalpha(static_cast<unsigned char>(c))) {
+            word += c;
+        } else {
+            for (const char* other : {"for", "game", "from", "since", "requires", "required", "with"})
+                if (word == other) return h;
+            word.clear();
+        }
+        ++i;
+    }
+    return h;
+}
+
+bool IsSeparator(std::string_view line) {
+    line = Trim(line);
+    return line == "!!!" || line.find_first_not_of("-*_= ") == std::string_view::npos;  // blank lines too
+}
+}  // namespace
+
+std::string ChangelogForUpdate(std::string_view changelog, std::string_view installed, std::string_view latest) {
+    auto known = [](std::string_view v) {
+        return !StartsWith(v, "upload ") && std::any_of(v.begin(), v.end(), IsDigit);
+    };
+    if (!known(latest)) return std::string(changelog);
+    const bool onlyLatest = !known(installed) || CompareVersions(installed, latest) >= 0;
+
+    std::string out;
+    bool wanted = false;
+    size_t level = 0;
+    std::vector<std::string_view> lines;
+    auto finish = [&] {
+        while (!lines.empty() && IsSeparator(lines.back())) lines.pop_back();
+        for (size_t i = 0; i < lines.size(); ++i) {
+            if (i) out += '\n';
+            else if (!out.empty()) out += "\n\n";
+            out += lines[i];
+        }
+        lines.clear();
+    };
+    for (size_t pos = 0; pos <= changelog.size();) {
+        size_t nl = changelog.find('\n', pos);
+        if (nl == std::string_view::npos) nl = changelog.size();
+        std::string_view line = changelog.substr(pos, nl - pos);
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+        pos = nl + 1;
+        const auto h = ParseHeading(line);
+        if (!h.version.empty()) {
+            finish();
+            const int toLatest = CompareVersions(h.version, latest);
+            wanted = onlyLatest ? toLatest == 0 : toLatest <= 0 && CompareVersions(installed, h.version) < 0;
+            level = h.level;
+        } else if (h.level && h.level < level) {
+            finish();
+            wanted = false;  // "# Older versions" ends the "## 1.2" before it
+        }
+        if (wanted) lines.push_back(line);
+    }
+    finish();
+    return out.empty() ? std::string(changelog) : out;
+}
+
 std::string DescToPlainText(std::string_view text, size_t maxChars) {
     std::vector<std::string> lines;
     size_t pos = 0;
@@ -238,6 +407,8 @@ std::string DescToPlainText(std::string_view text, size_t maxChars) {
         std::string_view line = Trim(text.substr(pos, nl - pos));
         pos = nl + 1;
         if (StartsWith(line, "```") || line == "!!!") continue;  // fences go, their content stays
+        // "!!!Title" opens a spoiler: keep its title
+        if (StartsWith(line, "!!!") && line[3] != '!') line = Trim(line.substr(3));
         while (StartsWith(line, ">")) line = Trim(line.substr(1));
         if (StartsWith(line, "#")) {
             size_t n = line.find_first_not_of('#');

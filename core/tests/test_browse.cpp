@@ -120,6 +120,10 @@ TEST_CASE("plain_text_strips_colour_tags") {
 TEST_CASE("plain_text_keeps_code_and_spoilers") {
     CHECK(mu::DescToPlainText("before\n```\nx=1\n```\nafter") == "before\nx=1\nafter");
     CHECK(mu::DescToPlainText("a\n!!!\nhidden\n!!!\nb") == "a\nhidden\nb");
+    // A titled spoiler, as in the changelog of Yolo's Colored UI
+    CHECK(mu::DescToPlainText("!!!Mod 2.1.0\n* Fixed icons!!!\n!!!\n\n\n!!! Mod 2.0.0\nx\n!!!") ==
+          "Mod 2.1.0\n• Fixed icons!!!\n\nMod 2.0.0\nx");
+    CHECK(mu::DescToPlainText("!!!!") == "!!!!");
 }
 
 TEST_CASE("plain_text_quotes_and_lists") {
