@@ -1,6 +1,6 @@
 #pragma once
 // After a crash that names a mod: ask the player, before the game loads any mod, whether to roll the mod back
-// (when the updater just updated it), turn it off, or keep it. See docs/superpowers/specs/2026-12-16-crash-helper-design.md.
+// (when the updater just updated it), turn it off, or keep it.
 #include "agent_core.h"
 
 #include <cstdint>
